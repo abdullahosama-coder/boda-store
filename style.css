@@ -3309,6 +3309,8 @@ header.menu-open .menu-toggle span:nth-child(3) {
     transform: translateY(-7px) rotate(-45deg);
 }
 
+html.hero-wait .hero-slider { visibility: hidden; }
+
 /* ----- Full-width hero directly under the header ----- */
 .hero-slider.hero-full {
     width: 100%;

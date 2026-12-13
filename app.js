@@ -1143,6 +1143,7 @@ function initHeroSlider() {
     var track = wrap.querySelector('.hero-slides'), slides = wrap.querySelectorAll('.hero-slide');
     var dots = wrap.querySelector('.hero-dots'), prev = wrap.querySelector('.hero-arrow.prev'), next = wrap.querySelector('.hero-arrow.next');
     if (!track || !slides.length) return;
+    if (dots) dots.textContent = '';
     var idx = 0;
     slides.forEach(function (_, i) {
         var d = document.createElement('button'); d.type = 'button';
@@ -1591,7 +1592,16 @@ async function loadBackendCatalog() {
 
 // ===== Boot =====
 document.addEventListener('DOMContentLoaded', async function () {
+    function step(fn) { try { fn(); } catch (err) { if (window.console) console.error('[Boda] init step failed:', err); } }
+    var heroBefore = '';
+    try { heroBefore = localStorage.getItem('boda_hero') || ''; } catch (e) { }
+    if (!window.__bodaHeroPainted) step(applyHeroFromAdmin);
+    step(initHeroSlider);
+    document.documentElement.classList.remove('hero-wait');
     if (window.BODA_SYNC_READY) { try { await window.BODA_SYNC_READY; } catch (e) { } }
+    var heroAfter = '';
+    try { heroAfter = localStorage.getItem('boda_hero') || ''; } catch (e) { }
+    if (heroAfter !== heroBefore) { step(applyHeroFromAdmin); step(initHeroSlider); }
     loadCategoriesFromStore();
     await loadBackendCatalog();
     if (!window.BODA_ADMIN) recordStoreEvent('page_view', new URLSearchParams(location.search).get('page') || 'home');
@@ -1618,12 +1628,10 @@ document.addEventListener('DOMContentLoaded', async function () {
     });
     // Every start-up step is isolated: one failing step can no longer stop the rest of the page
     // (settings panel, payment gateways, notifications ... used to stay dead when an earlier step threw).
-    function step(fn) { try { fn(); } catch (err) { if (window.console) console.error('[Boda] init step failed:', err); } }
     step(initTheme);
     step(initSettingsMenu);
     step(initActiveNav);
     step(applySiteChrome);
-    step(applyHeroFromAdmin);
     step(renderCategoryCards);
     step(applyAdminDom);
     step(applyAds);
@@ -1633,7 +1641,6 @@ document.addEventListener('DOMContentLoaded', async function () {
     step(function () { if ($id('product-box')) { renderProduct(); initGallery(); } });
     step(function () { if ($id('category-box')) renderCategory(); });
     step(initHeaderSlider);
-    step(initHeroSlider);
     step(initNewsletter);
     step(initStandardFooter);
     step(initLanguage);
