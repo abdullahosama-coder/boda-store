@@ -102,7 +102,7 @@
         var all = lsGet('boda_reviews', {}), list = (all[id] || []).slice(), u = me();
         var legacy = (lsGet('boda_ratings', {}) || {})[id];
         if (legacy && !list.some(function (r) { return r.uid === u.id; })) list.push({ uid: u.id, user: u.name, stars: legacy, text: '', time: 0 });
-        return list.sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
+        return list.filter(function (r) { return r.approved !== false || r.uid === u.id; }).sort(function (a, b) { return (b.time || 0) - (a.time || 0); });
     }
     function stars(n) { var s = ''; for (var i = 1; i <= 5; i++) s += i <= n ? '★' : '☆'; return s; }
 
@@ -112,7 +112,7 @@
         var id = pid(), list = reviewsOf(id), sum = list.reduce(function (a, r) { return a + r.stars; }, 0), avg = list.length ? sum / list.length : 0;
         box.innerHTML = '<h2>' + t('ratings') + (list.length ? ' <span class="pe-avg"><span class="pe-star">★</span> ' + avg.toFixed(1) + '/5 <small>(' + list.length + ')</small></span>' : '') + '</h2>' +
             (list.length ? '<div class="pe-list">' + list.map(function (r) {
-                return '<div class="pe-rv"><b>' + esc(r.user) + '</b><span class="pe-star">' + stars(r.stars) + '</span>' + (r.time ? ' <small>' + new Date(r.time).toLocaleDateString() + '</small>' : '') + (r.text ? '<p>' + esc(r.text) + '</p>' : '') + '</div>';
+                return '<div class="pe-rv"><b>' + esc(r.user) + '</b><span class="pe-star">' + stars(r.stars) + '</span>' + (r.time ? ' <small>' + new Date(r.time).toLocaleDateString() + '</small>' : '') + (r.approved === false ? ' <small>بانتظار الموافقة</small>' : '') + (r.text ? '<p>' + esc(r.text) + '</p>' : '') + (r.reply ? '<p><b>المتجر:</b> ' + esc(r.reply) + '</p>' : '') + '</div>';
             }).join('') + '</div>' : '<p class="pe-empty">' + t('noRatings') + '</p>') +
             '<div class="pe-acts"><button type="button" class="pe-link rep" data-pe="report">⚠ ' + t('reportBtn') + '</button>' +
             '<button type="button" class="pe-link rate" data-pe="rate">★ ' + t('rateBtn') + '</button></div>';
@@ -161,7 +161,7 @@
     function saveRate() {
         if (!picked) return showErr(t('pickStars'));
         var id = pid(), u = me(), all = lsGet('boda_reviews', {}), list = (all[id] || []).filter(function (r) { return r.uid !== u.id; });
-        list.push({ uid: u.id, user: u.name, stars: picked, text: (document.getElementById('pe-text').value || '').trim().slice(0, 500), time: Date.now() });
+        list.push({ uid: u.id, user: u.name, stars: picked, text: (document.getElementById('pe-text').value || '').trim().slice(0, 500), time: Date.now(), approved: false });
         all[id] = list; lsSet('boda_reviews', all);
         var rt = lsGet('boda_ratings', {}); rt[id] = picked; lsSet('boda_ratings', rt);              /* keeps the inline stars + "My reviews" page in sync */
         var m = lsGet('boda_meta', {}), im = document.querySelector('#product-box .pd-media img');

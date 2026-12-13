@@ -47,6 +47,8 @@ function searchProducts() {
     })[0];
     if (hit && hit.target === 'categories' && hit.targetId) { location.href = 'index.html?page=category&cat=' + encodeURIComponent(hit.targetId); return; }
     if (hit && hit.target === 'products' && hit.targetId) { location.href = 'index.html?page=product&id=' + encodeURIComponent(hit.targetId); return; }
+    var exact = (typeof allProductsRaw === 'function' ? allProductsRaw() : []).filter(function (p) { return String(p.id).toLowerCase() === q.toLowerCase(); })[0];
+    if (exact) { location.href = 'index.html?page=product&id=' + encodeURIComponent(exact.id); return; }
     location.href = 'index.html?page=products&q=' + encodeURIComponent(q);
 }
 
@@ -215,8 +217,10 @@ function itemOf(a) {
 function addToCart(it) {
     var live = (typeof allProductsRaw === 'function' ? allProductsRaw() : (window.BODA_PRODUCTS || [])).find(function (p) { return p.id === it.id; });
     if ((live && live.stock === false) || it.stock === false) { toast('هذا المنتج غير متوفر حاليًا'); return; }
-    var c = LS.get('boda_cart'), f = c.find(function (x) { return x.id === it.id; });
-    if (f) f.qty++; else { it.qty = 1; c.push(it); }
+    var c = LS.get('boda_cart'), key = function (x) { return x.id + '|' + (x.color || '') + '|' + (x.size || ''); };
+    var f = c.find(function (x) { return key(x) === key(it); });
+    if (f) { if (it.maxQty && f.qty >= it.maxQty) { toast('الكمية المتاحة خلصت'); return; } f.qty++; }
+    else { it.qty = 1; c.push(it); }
     LS.set('boda_cart', c); updateBadges(); syncCartActions(); recordStoreEvent('cart_add', it.id); toast(it.name + ' added to cart');
 }
 function syncCartActions() {
@@ -313,17 +317,29 @@ function initFilters() {
     var grid = document.querySelector('.product-grid'); if (!grid) return;
     var secs = [].slice.call(grid.children); secs.forEach(function (s, i) { s.dataset.i = i; });
     var P = new URLSearchParams(location.search);
-    var S = { cat: P.get('cat') || '', sub: P.get('sub') || '', q: (P.get('q') || '').toLowerCase(), stock: false, sale: P.get('sale') === '1', ver: (P.get('ver') === 'yes' || P.get('ver') === 'no') ? P.get('ver') : '' };
+    var S = { cat: P.get('cat') || '', sub: P.get('sub') || '', q: (P.get('q') || '').toLowerCase(), stock: false, sale: P.get('sale') === '1', ver: (P.get('ver') === 'yes' || P.get('ver') === 'no') ? P.get('ver') : '', min: '', max: '', brand: '', color: '', size: '', sort: '' };
     var art = function (s) { return s.querySelector('article'); };
     var panel = el('div', 'filter-panel');
     panel.innerHTML =
         '<div class="fp-top"><input id="f-q" type="search" placeholder="Search in products..." aria-label="Search in products"></div>' +
         '<div class="fp-label">Categories</div><div class="chips" id="f-cats"></div><div class="chips subs" id="f-subs"></div>' +
+        '<div class="fp-row"><label>From $<input id="f-min" type="number" min="0" style="width:90px"></label><label>To $<input id="f-max" type="number" min="0" style="width:90px"></label>' +
+        '<label>Brand<select id="f-brand"><option value="">All</option></select></label><label>Color<select id="f-color"><option value="">All</option></select></label><label>Size<select id="f-size"><option value="">All</option></select></label>' +
+        '<label>Sort<select id="f-sort"><option value="">Default</option><option value="new">Newest</option><option value="cheap">Lowest price</option><option value="rich">Highest price</option><option value="rate">Top rated</option></select></label></div>' +
         '<div class="fp-row"><label class="chk"><input id="f-stock" type="checkbox"> In stock only</label><label class="chk"><input id="f-sale" type="checkbox"> On sale</label><label class="fp-ver"><span>Verification</span><select id="f-ver"><option value="">All</option><option value="yes">Verified products</option><option value="no">Unverified products</option></select></label></div>' +
         '<div class="fp-foot"><span id="f-count"></span><button type="button" id="f-reset">Clear all filters</button></div>';
     grid.before(panel);
     var none = el('div', 'no-results'); grid.before(none);
 
+    function liveOf(a) { return (typeof allProductsRaw === 'function' ? allProductsRaw() : []).filter(function (p) { return p.id === a.dataset.id; })[0] || {}; }
+    function fillSel(id, vals) {
+        var sel = $id(id); if (!sel) return;
+        vals.forEach(function (v) { var o = document.createElement('option'); o.value = v; o.textContent = v; sel.appendChild(o); });
+    }
+    var lives = secs.map(art).map(liveOf);
+    fillSel('f-brand', lives.map(function (p) { return p.brand; }).filter(Boolean).filter(function (v, i, a) { return a.indexOf(v) === i; }));
+    fillSel('f-color', lives.reduce(function (a, p) { return a.concat(p.colors || []); }, []).filter(function (v, i, a) { return v && a.indexOf(v) === i; }));
+    fillSel('f-size', lives.reduce(function (a, p) { return a.concat(p.sizes || []); }, []).filter(function (v, i, a) { return v && a.indexOf(v) === i; }));
     function count(fn) { return secs.map(art).filter(fn).length; }
     function chip(label, n, on, fn) {
         var b = el('button', 'chip' + (on ? ' on' : '')); b.type = 'button';
@@ -348,10 +364,19 @@ function initFilters() {
         return (!S.cat || a.dataset.cat === S.cat) && (!S.sub || a.dataset.sub === S.sub) &&
             (!S.q || bsMatch(S.q, a.textContent) || bsMatch(S.q, ORIG(a)) || (window.BodaSearch && BodaSearch.matchProduct(S.q, a.dataset.id, a.dataset.cat, a.textContent))) &&
             (!S.stock || /available/i.test(ORIG(a))) && (!S.sale || !!a.querySelector('.sale-badge:not(.new-badge)')) &&
-            (!S.ver || (S.ver === 'yes') === !!verifiedMap()[a.dataset.id]);
+            (!S.ver || (S.ver === 'yes') === !!verifiedMap()[a.dataset.id]) &&
+            (!S.min || +a.dataset.price >= +S.min) && (!S.max || +a.dataset.price <= +S.max) &&
+            (!S.brand || (liveOf(a).brand || '') === S.brand) &&
+            (!S.color || (liveOf(a).colors || []).indexOf(S.color) > -1) &&
+            (!S.size || (liveOf(a).sizes || []).indexOf(S.size) > -1);
     }
     function apply() {
         var shown = 0;
+        var ordered = secs.slice();
+        if (S.sort === 'cheap' || S.sort === 'rich') ordered.sort(function (a, b) { return (S.sort === 'cheap' ? 1 : -1) * ((+art(a).dataset.price) - (+art(b).dataset.price)); });
+        else if (S.sort === 'new') ordered.sort(function (a, b) { return (art(b).querySelector('.new-badge') ? 1 : 0) - (art(a).querySelector('.new-badge') ? 1 : 0); });
+        else if (S.sort === 'rate') ordered.sort(function (a, b) { return (getRatings()[art(b).dataset.id] || 0) - (getRatings()[art(a).dataset.id] || 0); });
+        ordered.forEach(function (s) { grid.appendChild(s); });
         secs.forEach(function (s) { var ok = match(art(s)); s.style.display = ok ? '' : 'none'; if (ok) shown++; });
         drawChips();
         $id('f-count').textContent = 'Showing ' + shown + ' of ' + secs.length + ' products';
@@ -371,9 +396,12 @@ function initFilters() {
     $id('f-q').oninput = function () { S.q = this.value.trim().toLowerCase(); apply(); };
     $id('f-stock').onchange = function () { S.stock = this.checked; apply(); };
     $id('f-sale').onchange = function () { S.sale = this.checked; apply(); };
+    [['f-min', 'min'], ['f-max', 'max']].forEach(function (x) { $id(x[0]).oninput = function () { S[x[1]] = this.value; apply(); }; });
+    [['f-brand', 'brand'], ['f-color', 'color'], ['f-size', 'size'], ['f-sort', 'sort']].forEach(function (x) { $id(x[0]).onchange = function () { S[x[1]] = this.value; apply(); }; });
     $id('f-reset').onclick = function () {
-        S.cat = S.sub = S.q = S.ver = ''; S.stock = S.sale = false; $id('f-ver').value = '';
-        $id('f-q').value = '';
+        S.cat = S.sub = S.q = S.ver = S.min = S.max = S.brand = S.color = S.size = S.sort = ''; S.stock = S.sale = false; $id('f-ver').value = '';
+        $id('f-q').value = ''; $id('f-min').value = $id('f-max').value = '';
+        ['f-brand', 'f-color', 'f-size', 'f-sort'].forEach(function (id) { $id(id).value = ''; });
         $id('f-stock').checked = $id('f-sale').checked = false; apply();
     };
     apply();
@@ -574,6 +602,14 @@ function syncOrders() {
     });
     if (ch) { LS.set('boda_orders', all); if ($id('orders-box')) renderOrders(); }
 }
+function printInvoice(o) {
+    var site = {}; try { site = JSON.parse(localStorage.getItem('boda_site')) || {}; } catch (e) { }
+    var name = (site.general && site.general.name) || 'Boda Store';
+    var rows = (o.items || []).map(function (i) { return '<tr><td>' + esc(i.name) + '</td><td>' + i.qty + '</td><td>' + money(i.price * i.qty) + '</td></tr>'; }).join('');
+    var w = window.open('', '_blank'); if (!w) return;
+    w.document.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>فاتورة ' + esc(o.id) + '</title><style>body{font-family:Cairo,sans-serif;padding:24px;color:#0f1b2d}table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid #dde3ec;padding:8px;text-align:right}</style></head><body><h1>' + esc(name) + '</h1><p>فاتورة طلب ' + esc(o.id) + '</p><p>' + esc(o.ship.name) + ' — ' + esc(o.ship.phone) + '<br>' + esc(o.ship.address) + '، ' + esc(o.ship.city) + '</p>' + (o.ship.note ? '<p>ملاحظة للمندوب: ' + esc(o.ship.note) + '</p>' : '') + (o.ship.slot ? '<p>موعد التوصيل: ' + esc(o.ship.slot) + '</p>' : '') + '<table><tr><th>الصنف</th><th>الكمية</th><th>المبلغ</th></tr>' + rows + '</table><p>الشحن: ' + money(o.shippingFee || 0) + '</p><h2>الإجمالي: ' + money(o.total) + '</h2><script>print()<\/script></body></html>');
+    w.document.close();
+}
 function renderOrders() {
     var box = $id('orders-box'), u = getUser();
     var all = u ? getOrders().filter(function (o) { return o.user === u.email || o.user === 'guest'; }) : getOrders();
@@ -590,13 +626,26 @@ function renderOrders() {
         var acts = '<button type="button" data-act="view" data-id="' + o.id + '">' + (!o.cancelled && (st === 'Pending' || st === 'Processing') ? 'View / Edit' : 'View details') + '</button>' +
             (!o.cancelled && (st === 'Pending' || st === 'Processing') ? '<button type="button" data-act="cancel" data-id="' + o.id + '">Cancel order</button>' : '') +
             '<button type="button" data-act="reorder" data-id="' + o.id + '">Order again</button>' +
-            (o.cancelled || st === 'Delivered' ? '<button type="button" data-act="remove" data-id="' + o.id + '">Remove</button>' : '');
+            '<button type="button" data-act="invoice" data-id="' + o.id + '">Invoice</button>' +
+            (o.cancelled || st === 'Delivered' ? '<button type="button" data-act="remove" data-id="' + o.id + '">Remove</button>' : '') +
+            (st === 'Delivered' && !o.cancelled ? '<button type="button" data-act="return" data-id="' + o.id + '">Request return</button>' : '');
         return '<div class="order-card"><div class="order-head"><div><strong>Order ' + esc(o.id) + '</strong><small>Placed ' + new Date(o.created).toLocaleString() + '</small></div><span class="status s-' + st.toLowerCase() + '">' + st + '</span></div>' + track +
             '<ul class="order-items">' + o.items.map(function (i) { return '<li><span>' + esc(i.name) + ' × ' + i.qty + '</span><span>' + money(i.price * i.qty) + '</span></li>'; }).join('') + '</ul>' +
-            '<div class="order-meta"><span>Payment: <strong>' + esc(o.payment) + '</strong></span><span>Ship to: <strong>' + esc(o.ship.name) + ', ' + esc(o.ship.address) + ', ' + esc(o.ship.city) + '</strong></span><span class="order-total">Total: ' + money(o.total) + '</span></div>' +
+            '<div class="order-meta"><span>Payment: <strong>' + esc(o.payment) + '</strong></span><span>Ship to: <strong>' + esc(o.ship.name) + ', ' + esc(o.ship.address) + ', ' + esc(o.ship.city) + '</strong></span>' +
+            (o.tracking ? '<span>Tracking: ' + (o.trackUrl ? '<a href="' + esc(o.trackUrl) + '" target="_blank" rel="noopener"><strong>' + esc(o.carrier || '') + ' ' + esc(o.tracking) + '</strong></a>' : '<strong>' + esc(o.carrier || '') + ' ' + esc(o.tracking) + '</strong>') + '</span>' : '') +
+            (o.proof ? '<span><img src="' + esc(o.proof) + '" alt="Proof of delivery" style="max-width:140px;border-radius:8px"></span>' : '') +
+            '<span class="order-total">Total: ' + money(o.total) + '</span></div>' +
             '<div class="order-actions">' + acts + '</div></div>';
     }).join('');
-    box.innerHTML = html;
+    box.innerHTML = '<form id="order-lookup" class="checkout" style="margin-bottom:16px"><fieldset><legend>Find an order</legend><div class="card-grid"><label>Order number<input name="oid" required></label><label>Last 4 digits of the phone<input name="ph" required maxlength="4"></label></div><button type="submit">Show order</button><p class="form-error"></p></fieldset></form>' + html;
+    var look = $id('order-lookup');
+    if (look) look.onsubmit = function (e) {
+        e.preventDefault();
+        var oid = look.oid.value.trim(), ph = look.ph.value.trim();
+        var hit = getOrders().filter(function (x) { return String(x.id) === oid && String((x.ship && x.ship.phone) || '').slice(-4) === ph; })[0];
+        look.querySelector('.form-error').textContent = hit ? '' : 'No order matches this number and phone.';
+        if (hit) location.href = 'index.html?page=order-confirm&id=' + encodeURIComponent(hit.id);
+    };
     box.onclick = function (e) {
         var t = e.target, os = getOrders();
         if (t.dataset.tab) { ordersTab = t.dataset.tab; return renderOrders(); }
@@ -605,6 +654,14 @@ function renderOrders() {
         if (t.dataset.act === 'cancel') { if (!confirm(T('Cancel order ' + o.id + '?'))) return; o.cancelled = true; o.status = 'Cancelled'; LS.set('boda_orders', os); toast('Order cancelled'); }
         else if (t.dataset.act === 'remove') { LS.set('boda_orders', os.filter(function (x) { return x.id !== o.id; })); toast('Order removed'); }
         else if (t.dataset.act === 'reorder') { var c = LS.get('boda_cart'); o.items.forEach(function (i) { var f = c.filter(function (x) { return x.id === i.id; })[0]; if (f) f.qty += i.qty; else c.push(JSON.parse(JSON.stringify(i))); }); LS.set('boda_cart', c); location.href = 'index.html?page=cart'; return; }
+        else if (t.dataset.act === 'invoice') { printInvoice(o); return; }
+        else if (t.dataset.act === 'return') {
+            if (Date.now() - o.created > 14 * 864e5) { toast('Return is available for 14 days after the order'); return; }
+            var why = prompt('Why are you returning this order?'); if (!why) return;
+            var rs = []; try { rs = JSON.parse(localStorage.getItem('boda_returns') || '[]'); } catch (err) { }
+            rs.unshift({ id: 'R' + Date.now(), orderId: o.id, reason: why, status: 'requested', time: Date.now() });
+            localStorage.setItem('boda_returns', JSON.stringify(rs)); toast('Return request sent'); return;
+        }
         else return;
         renderOrders();
     };
@@ -654,17 +711,25 @@ function startCheckout(cart, buyNow) {
         gwOpts +
         opt('new', 'Pay with a new card', 'Visa or Mastercard', false);
 
-    box.innerHTML = '<form id="checkout-form" class="checkout"><div><fieldset><legend>Shipping details</legend><div class="card-grid">' +
+    var book = []; try { book = JSON.parse(localStorage.getItem('boda_addresses') || '[]'); } catch (e) { }
+    var bookHtml = book.length ? '<label>Saved address<select id="addr-book"><option value="">Choose a saved address</option>' + book.map(function (a, i) { return '<option value="' + i + '">' + esc(a.name) + ' — ' + esc(a.city) + '</option>'; }).join('') + '</select></label>' : '';
+    box.innerHTML = '<form id="checkout-form" class="checkout"><div><fieldset><legend>Shipping details</legend>' + bookHtml + '<div class="card-grid">' +
         '<label>Full name<input id="sh-name" required value="' + esc(ship.name || (u ? u.name : '')) + '"></label><label>Phone<input id="sh-phone" type="tel" required value="' + esc(ship.phone || '') + '"></label>' +
-        '<label>Address<input id="sh-addr" required value="' + esc(ship.address || '') + '"></label><label>City / Area<input id="sh-city" required value="' + esc(ship.city || '') + '"></label></div><p class="gw-tip">' + (shipCfg.enabled === false ? 'Delivery is currently unavailable.' : (freeFrom > 0 && subtotal >= freeFrom ? 'Free delivery applied.' : 'Delivery fee: ' + money(deliveryFee))) + (shipCfg.eta ? ' · Estimated: ' + esc(shipCfg.eta) : '') + '</p></fieldset>' +
+        '<label>Address<input id="sh-addr" required value="' + esc(ship.address || '') + '"></label><label>City / Area<input id="sh-city" required value="' + esc(ship.city || '') + '"></label></div><label>Note for the driver<input id="sh-note" value="' + esc(ship.note || '') + '"></label><label>Delivery time<select id="sh-slot"><option value="">Any time</option><option>Today morning</option><option>Today evening</option><option>Tomorrow morning</option><option>Tomorrow evening</option></select></label><label class="chk"><input id="sh-pickup" type="checkbox"> Pick up from the store (no delivery fee)</label><p class="gw-tip">' + (shipCfg.enabled === false ? 'Delivery is currently unavailable.' : (freeFrom > 0 && subtotal >= freeFrom ? 'Free delivery applied.' : 'Delivery fee: ' + money(deliveryFee))) + (shipCfg.eta ? ' · Estimated: ' + esc(shipCfg.eta) : '') + '</p></fieldset>' +
         '<fieldset><legend>Payment method</legend>' + payHtml + '<div id="new-card" hidden>' + cardFields('nc') + '<label class="chk"><input type="checkbox" id="nc-save"> Save this card</label></div>' +
         '<p class="gw-tip"><a href="#payment">Manage payment methods &amp; gateways →</a></p></fieldset><p class="form-error"></p></div>' +
         '<aside class="co-sum"><h3>Order summary</h3>' + lines +
         (taxAmt ? '<div class="co-line"><span>Tax (' + taxRate + '%)</span><span>' + money(taxAmt) + '</span></div>' : '') +
+        '<label class="chk" id="points-row" hidden><input id="use-points" type="checkbox"> Use loyalty points</label>' +
         '<label>Coupon code<input id="co-code" placeholder="Enter a coupon code" autocomplete="off"></label><button type="button" id="co-apply" class="secondary">Apply</button><p id="co-coupon"></p>' +
         '<div class="co-total"><span>Total</span><strong id="co-total">' + money(payTotal) + '</strong></div>' +
         '<button type="submit" class="co-place">Place order</button><button type="button" id="co-back" class="secondary">' + (buyNow ? '← Back to product' : '← Back to cart') + '</button></aside></form>';
     bindCard('nc');
+    var addrBook = $id('addr-book');
+    if (addrBook) addrBook.onchange = function () {
+        var a = book[addrBook.value]; if (!a) return;
+        $id('sh-name').value = a.name || ''; $id('sh-phone').value = a.phone || ''; $id('sh-addr').value = a.address || ''; $id('sh-city').value = a.city || '';
+    };
     var f = $id('checkout-form');
     f.addEventListener('change', function () { $id('new-card').hidden = f.pay.value !== 'new'; });
     $id('co-back').onclick = function () { if (buyNow && history.length > 1) history.back(); else location.href = buyNow ? 'index.html?page=products' : 'index.html?page=cart'; };
@@ -682,10 +747,35 @@ function startCheckout(cart, buyNow) {
             var p = getPays().filter(function (x) { return x.id === val; })[0];
             label = p.brand + ' •••• ' + p.last4;
         }
-        var s = { name: $id('sh-name').value.trim(), phone: $id('sh-phone').value.trim(), address: $id('sh-addr').value.trim(), city: $id('sh-city').value.trim() };
+        var ideas = {}; try { ideas = JSON.parse(localStorage.getItem('boda_store_ideas')) || {}; } catch (e3) { }
+        if (+ideas.minOrder > 0 && subtotal < +ideas.minOrder) { err.textContent = 'Minimum order is ' + money(+ideas.minOrder); return; }
+        var pickupOn = $id('sh-pickup') && $id('sh-pickup').checked && ideas.pickupOn;
+        if (pickupOn) { payTotal = Math.max(0, payTotal - shipFee); shipFee = 0; }
+        if (val === 'cod' && !pickupOn && +ideas.codFee > 0) payTotal += +ideas.codFee;
+        var s = { name: $id('sh-name').value.trim(), phone: $id('sh-phone').value.trim(), address: pickupOn && ideas.pickupAddr ? ideas.pickupAddr : $id('sh-addr').value.trim(), city: $id('sh-city').value.trim(), note: ($id('sh-note') ? $id('sh-note').value : '').trim(), slot: $id('sh-slot') ? $id('sh-slot').value : '', pickup: !!pickupOn };
+        var pts = {}; try { pts = JSON.parse(localStorage.getItem('boda_points')) || {}; } catch (e4) { }
+        var email = u ? u.email : '';
+        var spend = 0;
+        if (email && $id('use-points') && $id('use-points').checked && +ideas.pointValue > 0) {
+            var bal = +pts[email] || 0, cap = payTotal * ((+ideas.maxPointPct || 30) / 100);
+            spend = Math.min(bal, Math.floor(cap / +ideas.pointValue));
+            payTotal = Math.max(0, payTotal - spend * +ideas.pointValue);
+        }
+        var items = cart.slice();
+        if (+ideas.giftMin > 0 && ideas.giftId && subtotal >= +ideas.giftMin) {
+            var gp = allProducts().filter(function (p) { return p.id === ideas.giftId; })[0];
+            if (gp && !items.some(function (i) { return i.id === gp.id && i.price === 0; })) items.push({ id: gp.id, name: gp.name + ' (gift)', price: 0, qty: 1, img: gp.img || '' });
+        }
         localStorage.setItem('boda_ship', JSON.stringify(s));
+        var book2 = []; try { book2 = JSON.parse(localStorage.getItem('boda_addresses') || '[]'); } catch (e2) { }
+        if (!book2.some(function (a) { return a.phone === s.phone && a.address === s.address; })) { book2.unshift(s); localStorage.setItem('boda_addresses', JSON.stringify(book2.slice(0, 8))); }
         function place(orderId, orderTotal) {
-            var o = { id: orderId, user: u ? u.email : 'guest', created: Date.now(), status: 'Pending', cancelled: false, manual: String(orderId).indexOf('ORD') === 0, items: cart, subtotal: subtotal, shippingFee: orderTotal - subtotal, deliveryStatus: 'Pending', deliveryEta: shipCfg.eta || '', total: orderTotal, payment: label, ship: s };
+            var o = { id: orderId, user: u ? u.email : 'guest', created: Date.now(), status: 'Pending', cancelled: false, manual: String(orderId).indexOf('ORD') === 0, items: items, subtotal: subtotal, shippingFee: Math.max(0, orderTotal - subtotal), deliveryStatus: 'Pending', deliveryEta: shipCfg.eta || '', total: orderTotal, payment: label, ship: s, note: '' };
+            if (email) {
+                var earned = Math.floor(subtotal * (+ideas.pointsRate || 0));
+                pts[email] = Math.max(0, (+pts[email] || 0) - spend) + earned;
+                localStorage.setItem('boda_points', JSON.stringify(pts));
+            }
             var os = getOrders(); os.unshift(o); LS.set('boda_orders', os); if (buyNow) { try { sessionStorage.removeItem('boda_buynow'); } catch (e) { } } else LS.set('boda_cart', []); updateBadges(); recordStoreEvent('order', o.id);
             notify('Order ' + o.id + ' placed (' + money(o.total) + ').', 'index.html?page=orders');
             location.href = 'index.html?page=order-confirm&id=' + encodeURIComponent(o.id) + '&placed=1';
@@ -748,6 +838,18 @@ function startCheckout(cart, buyNow) {
         var shown = $id('co-total'); if (shown) shown.textContent = money(payTotal);
         note.textContent = 'Coupon applied: −' + money(off);
     };
+    var ideasNow = {}; try { ideasNow = JSON.parse(localStorage.getItem('boda_store_ideas')) || {}; } catch (e5) { }
+    var prior = u ? getOrders().filter(function (o) { return o.user === u.email && !o.cancelled; }).length : 1;
+    if (u && !prior && ideasNow.firstCode && $id('co-code')) { $id('co-code').value = ideasNow.firstCode; if (applyBtn) applyBtn.click(); }
+    var prow = $id('points-row');
+    if (prow) {
+        prow.style.display = 'none';
+        if (u && +ideasNow.pointValue > 0) {
+            var bag = {}; try { bag = JSON.parse(localStorage.getItem('boda_points')) || {}; } catch (e6) { }
+            if (+bag[u.email] > 0) { prow.style.display = ''; prow.lastChild.textContent = ' Use ' + bag[u.email] + ' points'; }
+        }
+    }
+    if (!ideasNow.pickupOn && $id('sh-pickup')) $id('sh-pickup').closest('label').hidden = true;
 }
 
 // ===== Notifications =====
@@ -850,6 +952,8 @@ function initAuth() {
             var id = si.login.value.trim().toLowerCase(), acc = getAccounts()[id];
             hashPw(si.password.value).then(function (h) {
                 if (!acc || acc.hash !== h) { si.querySelector('.form-error').textContent = 'Wrong email/phone or password.'; return; }
+                var blocked = {}; try { blocked = JSON.parse(localStorage.getItem('boda_cust_status')) || {}; } catch (e) { }
+                if (blocked[id] && blocked[id].blocked) { si.querySelector('.form-error').textContent = 'This account is blocked.'; return; }
                 if ($id('a-remember') && $id('a-remember').checked) localStorage.setItem('boda_remember_login', id);
                 else localStorage.removeItem('boda_remember_login');
                 localStorage.setItem('boda_user', JSON.stringify({ name: acc.name, email: acc.login }));
@@ -1125,7 +1229,10 @@ function allProductsRaw() {
     return (window.BODA_PRODUCTS || []).map(function (p) { return Object.assign({}, p, a.edits[p.id] || {}); })
         .concat(a.added).filter(function (p) { return a.deleted.indexOf(p.id) < 0; });
 }
-function allProducts() { var l = allProductsRaw().filter(function (p) { return !p.hidden && !p.archived; }); return l.filter(function (p) { return p.pinned; }).concat(l.filter(function (p) { return !p.pinned; })); }
+function allProducts() {
+    var l = allProductsRaw().map(function (p) { if (p.qty === 0 || p.qty === '0') p.stock = false; return p; }).filter(function (p) { return !p.hidden && !p.archived; });
+    return l.filter(function (p) { return p.pinned; }).concat(l.filter(function (p) { return !p.pinned; }));
+}
 // Verified product = it has at least one active document in Admin -> Documentation
 function verifiedMap() { var m = {}; try { (JSON.parse(localStorage.getItem('boda_docs')) || []).forEach(function (d) { if (d && d.active !== false && d.product) m[String(d.product)] = 1; }); } catch (e) { } return m; }
 function verifiedSealSVG() {
@@ -1241,11 +1348,26 @@ function applyAdminDom() {
 }
 
 function applyHeroFromAdmin() {
-    if (window.bodaPaintHero) { window.bodaPaintHero(); return; }
     var slides = null;
     try { slides = JSON.parse(localStorage.getItem('boda_hero')); } catch (e) { }
     if (!Array.isArray(slides) || !slides.length) return;
-    var track = document.querySelector('.hero-slides'); if (!track) return;
+    var today = new Date().toISOString().slice(0, 10);
+    slides = slides.filter(function (s) { return (!s.start || s.start <= today) && (!s.end || s.end >= today); });
+    var track = document.querySelector('.hero-slides'); if (!track || !slides.length) return;
+    var nodes = [].slice.call(track.children);
+    if (nodes.length === slides.length && !slides.some(function (s) { return s.img; })) {
+        slides.forEach(function (s, i) {
+            var box = nodes[i] && nodes[i].querySelector('div'); if (!box) return;
+            var badge = box.querySelector('.hero-badge');
+            if (s.badge) { if (!badge) { badge = document.createElement('span'); badge.className = 'hero-badge'; box.insertBefore(badge, box.firstChild); } badge.textContent = s.badge; }
+            var h2 = box.querySelector('h2'); if (h2 && s.title) h2.textContent = s.title;
+            var para = box.querySelector('p'); if (para && s.text) para.textContent = s.text;
+            var links = box.querySelectorAll('.hero-actions a');
+            if (links[0] && s.b1) { links[0].textContent = s.b1; if (s.l1) links[0].setAttribute('href', s.l1); }
+            if (links[1] && s.b2) { links[1].textContent = s.b2; if (s.l2) links[1].setAttribute('href', s.l2); }
+        });
+        return;
+    }
     track.innerHTML = slides.map(function (s) {
         var media = s.img ? '<img src="' + esc(s.img) + '" alt="" referrerpolicy="no-referrer">' : (s.emojis ? '<div class="hero-visual"><span>' + esc(s.emojis) + '</span></div>' : '');
         var second = s.b2 ? '<a href="' + esc(s.l2 || '#') + '" class="hero-btn-secondary">' + esc(s.b2) + '</a>' : '';
@@ -1480,7 +1602,7 @@ document.addEventListener('DOMContentLoaded', async function () {
 
     // Admin saved something in another tab -> refresh the storefront automatically
     window.addEventListener('storage', function (ev) {
-        if (['boda_admin_products', 'boda_docs', 'boda_categories', 'boda_site', 'boda_hero', 'boda_pages', 'boda_shipping_settings', 'boda_offers', 'boda_ads', 'boda_coupons', 'boda_govs', 'boda_seo_pages', 'boda_search_engines', 'boda_search_keywords', 'boda_news', 'boda_gateways', 'boda_notifs', 'boda_orders'].indexOf(ev.key) > -1) location.reload();
+        if (['boda_admin_products', 'boda_docs', 'boda_categories', 'boda_site', 'boda_hero', 'boda_pages', 'boda_shipping_settings', 'boda_offers', 'boda_ads', 'boda_coupons', 'boda_govs', 'boda_seo_pages', 'boda_search_engines', 'boda_search_keywords', 'boda_news', 'boda_gateways', 'boda_notifs', 'boda_orders', 'boda_store_ideas', 'boda_product_meta', 'boda_qa'].indexOf(ev.key) > -1) location.reload();
         else if (ev.key === 'boda_cart') { updateBadges(); syncCartActions(); }
     });
     // Every start-up step is isolated: one failing step can no longer stop the rest of the page
@@ -1525,4 +1647,17 @@ document.addEventListener('DOMContentLoaded', async function () {
     step(function () { setInterval(function () { step(syncOrders); }, 20000); });
     step(initSettings);
     step(initBackToTop);
+    step(function () {
+        var favs = LS.get('boda_favs'), prev = {};
+        try { prev = JSON.parse(localStorage.getItem('boda_fav_watch') || '{}'); } catch (e) { }
+        var next = {};
+        favs.forEach(function (i) {
+            var p = allProducts().filter(function (x) { return x.id === i.id; })[0]; if (!p) return;
+            var old = prev[i.id];
+            if (old && p.price < old.price) notify(p.name + ' price dropped to $' + p.price, productUrl(p.id));
+            if (old && old.stock === false && p.stock !== false) notify(p.name + ' is back in stock', productUrl(p.id));
+            next[i.id] = { price: p.price, stock: p.stock !== false };
+        });
+        localStorage.setItem('boda_fav_watch', JSON.stringify(next));
+    });
 });

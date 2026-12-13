@@ -7,7 +7,7 @@
     var FILE = 'data/live.json';
     var TOKEN_KEY = 'boda_github_token';
     var STAMP = 'boda_sync_at';
-    var KEYS = ['boda_admin_products', 'boda_categories', 'boda_docs', 'boda_site', 'boda_hero', 'boda_pages', 'boda_shipping_settings', 'boda_offers', 'boda_ads', 'boda_coupons', 'boda_govs', 'boda_seo_pages', 'boda_search_engines', 'boda_search_keywords', 'boda_news', 'boda_gateways', 'boda_notifs'];
+    var KEYS = ['boda_admin_products', 'boda_categories', 'boda_docs', 'boda_site', 'boda_hero', 'boda_pages', 'boda_shipping_settings', 'boda_offers', 'boda_ads', 'boda_coupons', 'boda_govs', 'boda_seo_pages', 'boda_search_engines', 'boda_search_keywords', 'boda_news', 'boda_gateways', 'boda_notifs', 'boda_orders', 'boda_returns', 'boda_store_ideas', 'boda_product_meta', 'boda_qa', 'boda_points'];
     var admin = !!window.BODA_ADMIN;
     var timer = 0, chain = Promise.resolve(), lastSent = '';
 

@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261124q">
+    <link rel="stylesheet" href="style.css?v=20261124u">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <script>
         /* The admin panel (?page=admin) only needs the catalog data; it skips the store scripts and stylesheet. */
@@ -18,25 +18,6 @@
             var admin = /[?&]page=admin(&|$)/.test(location.search);
             window.BODA_ADMIN = admin;
             /* Refresh always starts from the top of the page (storefront pages only; admin keeps its own scroll) */
-            window.bodaPaintHero = function () {
-                var raw = null, track = document.querySelector('.hero-slides');
-                try { raw = JSON.parse(localStorage.getItem('boda_hero') || 'null'); } catch (e) { }
-                document.documentElement.classList.remove('hero-wait');
-                if (!track || !Array.isArray(raw) || !raw.length) return;
-                var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-                track.innerHTML = raw.map(function (s) {
-                    var media = s.img ? '<img src="' + esc(s.img) + '" alt="" referrerpolicy="no-referrer">' : (s.emojis ? '<div class="hero-visual"><span>' + esc(s.emojis) + '</span></div>' : '');
-                    var second = s.b2 ? '<a href="' + esc(s.l2 || '#') + '" class="hero-btn-secondary">' + esc(s.b2) + '</a>' : '';
-                    return '<div class="hero-slide"><div>' + (s.badge ? '<span class="hero-badge">' + esc(s.badge) + '</span>' : '') +
-                        '<h2>' + esc(s.title || '') + '</h2><p>' + esc(s.text || '') + '</p><div class="hero-actions"><a href="' + esc(s.l1 || 'index.html?page=products') + '" class="hero-btn-primary">' + esc(s.b1 || 'Shop Now') + '</a>' + second + '</div></div>' + media + '</div>';
-                }).join('');
-            };
-            if (!admin) {
-                try {
-                    var savedHero = localStorage.getItem('boda_hero');
-                    if (savedHero && savedHero !== 'null' && savedHero !== '[]') document.documentElement.classList.add('hero-wait');
-                } catch (e) { }
-            }
             if (!admin) {
                 try { if ('scrollRestoration' in history) history.scrollRestoration = 'manual'; } catch (e) { }
                 var navType = function () { try { var n = performance.getEntriesByType('navigation')[0]; return n ? n.type : ''; } catch (e) { return ''; } };
@@ -46,8 +27,8 @@
                 window.addEventListener('load', function () { toTop(); setTimeout(toTop, 120); });
                 window.addEventListener('pageshow', function (e) { if (e.persisted) window.scrollTo(0, 0); });
             }
-            (admin ? ['site-sync.js', 'auto-translate.js', 'products-data.js', 'pages-content.js', 'backend-link.js'] : ['site-sync.js', 'auto-translate.js', 'language.js', 'pages-content.js', 'products-data.js', 'backend-link.js', 'app.js', 'lazy-load.js', 'search-suggest.js', 'order-flow.js', 'order-confirm.js', 'product-extras.js', 'support-chat.js']).forEach(function (f) {
-                document.write('<script src="' + f + '?v=20261124q" defer><\/script>');
+            (admin ? ['site-sync.js', 'auto-translate.js', 'products-data.js', 'pages-content.js', 'backend-link.js', 'ideas.js'] : ['site-sync.js', 'auto-translate.js', 'language.js', 'pages-content.js', 'products-data.js', 'backend-link.js', 'app.js', 'lazy-load.js', 'search-suggest.js', 'order-flow.js', 'order-confirm.js', 'product-extras.js', 'support-chat.js', 'ideas.js']).forEach(function (f) {
+                document.write('<script src="' + f + '?v=20261124u" defer><\/script>');
             });
             if (admin) document.write('<style>link[href="style.css"]{display:none}</style>');
         })();
@@ -8532,7 +8513,8 @@ ${ro ? '' : `<td class="nw"><button class="mini" data-act="odetail" data-id="${e
                     const tops = Object.values(top).sort((a, b) => b.q - a.q).slice(0, 5), cats = Object.entries(bycat).sort((a, b) => b[1] - a[1]).slice(0, 6), cmx = Math.max(1, ...cats.map(c => c[1]));
                     const inP = all.filter(o => inR(o, P.start, P.end)), cnt = k => inP.filter(x => x.s === k).length, smx = Math.max(1, ...Object.keys(ST).map(cnt));
                     const acc = Object.keys(rd(K.acc, {})).length, out = cat.filter(p => p.stock === false).length, A = alertsList(), lg = rd(K.log, []).slice(0, 8);
-                    return `<div class="head"><div><h1>${t('n_dash')}</h1><p class="sub">${t('d_sub')}</p></div><div class="tabs">${['day', 'week', 'month', 'year'].map(p => `<button class="tab ${S.per === p ? 'on' : ''}" data-act="per" data-p="${p}">${t('p_' + p)}</button>`).join('')}</div></div>
+                    const d0 = dayStart(Date.now()), tod = live.filter(o => o.created >= d0);
+                    return `<div class="box" style="margin-bottom:14px"><h2>${LG === 'ar' ? 'ملخص اليوم' : 'Today'}</h2><p><b>${tod.length}</b> ${LG === 'ar' ? 'طلب' : 'orders'} · ${money(sum(tod))}</p></div><div class="head"><div><h1>${t('n_dash')}</h1><p class="sub">${t('d_sub')}</p></div><div class="tabs">${['day', 'week', 'month', 'year'].map(p => `<button class="tab ${S.per === p ? 'on' : ''}" data-act="per" data-p="${p}">${t('p_' + p)}</button>`).join('')}</div></div>
 <div class="kpis">
 <div class="kpi"><span>${t('k_rev')}</span><strong>${money(rev)}</strong>${dl(rev, prevRev)}</div>
 <div class="kpi"><span>${t('k_orders')}</span><strong>${cur.length}</strong>${dl(cur.length, prv.length)}</div>
@@ -8963,7 +8945,8 @@ ${k === 'warn' && sys.length ? `<div class="box slim"><h2>${t('sys_alerts')}</h2
 <div class="g2"><label>${t('h_badge')}<input name="badge" value="${esc(x.badge)}"></label><label>${t('h_title')}<input name="title" required value="${esc(x.title)}"></label>
 <label class="wide">${t('h_text')}<textarea name="text" rows="3">${esc(x.text)}</textarea></label>
 <label>${t('h_b1')}<input name="b1" value="${esc(x.b1)}"></label><label>${t('h_l1')}<input name="l1" value="${esc(x.l1)}"></label><label>${t('h_b2')}<input name="b2" value="${esc(x.b2)}"></label><label>${t('h_l2')}<input name="l2" value="${esc(x.l2)}"></label>
-${imgField('img', x.img || '', t('h_img'))}<label class="wide">${t('h_emoji')}<input name="emojis" value="${esc(x.emojis)}"></label></div>
+${imgField('img', x.img || '', t('h_img'))}<label class="wide">${t('h_emoji')}<input name="emojis" value="${esc(x.emojis)}"></label>
+<label>${LG === 'ar' ? 'بداية الظهور' : 'Show from'}<input name="start" type="date" value="${esc(x.start || '')}"></label><label>${LG === 'ar' ? 'نهاية الظهور' : 'Show until'}<input name="end" type="date" value="${esc(x.end || '')}"></label></div>
 <p class="err"></p><div class="bar"><button class="btn">${t('save')}</button><button type="button" class="btn ghost" data-act="close">${t('cancel')}</button></div></form>`;
                 }
                 function newsList() {
@@ -9389,9 +9372,13 @@ ${imgField('img', x.img || '', t('h_img'))}<label class="wide">${t('h_emoji')}<i
                     odetail: d => {
                         const o = orders().find(x => x.id === d.id); if (!o) return;
                         open(`<h3>${t('o_order')} ${esc(o.id)} ${pill(o.s)}</h3><div class="tw"><table><tbody>${o.items.map(i => { const parts = [].concat(i.extras || [], i.options || [], i.selectedOptions || []).filter(Boolean); const pr = catalog().find(x => x.id === i.id) || {}, dets = [i.size && `${t('d_size')}: ${i.size}`, i.color && `${t('d_color')}: ${i.color}`, (i.brand || pr.brand) && `${t('d_brand')}: ${i.brand || pr.brand}`, i.id && `${t('d_sku')}: ${i.id}`].filter(Boolean).concat(parts); return `<tr><td>${thumb(i.img || pr.img)}</td><td class="wrap"><b>${esc(i.name)}</b>${dets.length ? `<br><small>${esc(dets.join(' · '))}</small>` : ''}</td><td>×${i.qty}</td><td>${money(i.price * i.qty)}</td></tr>`; }).join('')}<tr><td colspan="3"><b>${t('th_total')}</b></td><td><b>${money(o.total)}</b></td></tr></tbody></table></div>
-<p style="margin:14px 0"><b>${t('o_delivery')}:</b> ${esc(o.deliveryStatus || o.s)}${o.deliveryEta ? ' · ' + esc(o.deliveryEta) : ''}<br><b>${t('o_shipfee')}:</b> ${money(o.shipFee ?? o.shippingFee ?? 0)}<br><b>${t('o_ship')}:</b> ${esc(o.ship?.name)} — ${esc(o.ship?.phone)}<br>${esc(o.ship?.address)}, ${esc(o.ship?.city)}<br><b>${t('th_pay')}:</b> ${esc(o.payment)}<br><b>${t('th_date')}:</b> ${when(o.created)}</p><button class="btn" data-act="x_print" data-id="${esc(o.id)}">🖨️ ${t('pr_title')}</button> <button class="btn ghost" data-act="close">${t('close')}</button>`);
+<p style="margin:14px 0"><b>${t('o_delivery')}:</b> ${esc(o.deliveryStatus || o.s)}${o.deliveryEta ? ' · ' + esc(o.deliveryEta) : ''}<br><b>${t('o_shipfee')}:</b> ${money(o.shipFee ?? o.shippingFee ?? 0)}<br><b>${t('o_ship')}:</b> ${esc(o.ship?.name)} — ${esc(o.ship?.phone)}<br>${esc(o.ship?.address)}, ${esc(o.ship?.city)}<br><b>${t('th_pay')}:</b> ${esc(o.payment)}<br><b>${t('th_date')}:</b> ${when(o.created)}</p>
+<form id="trackf" data-id="${esc(o.id)}" class="g2"><label>${LG === 'ar' ? 'شركة الشحن' : 'Carrier'}<input name="carrier" value="${esc(o.carrier || '')}"></label><label>${LG === 'ar' ? 'رقم التتبع' : 'Tracking number'}<input name="tracking" value="${esc(o.tracking || '')}"></label><label>${LG === 'ar' ? 'رابط التتبع' : 'Tracking link'}<input name="trackUrl" value="${esc(o.trackUrl || '')}"></label><label>${LG === 'ar' ? 'صورة إثبات التسليم (رابط)' : 'Delivery photo URL'}<input name="proof" value="${esc(o.proof || '')}"></label><label class="wide">${LG === 'ar' ? 'ملاحظة داخلية (للأدمن فقط)' : 'Internal note (admin only)'}<textarea name="internal" rows="2">${esc(o.internal || '')}</textarea></label><label>${LG === 'ar' ? 'حالة الدفع' : 'Payment status'}<select name="payStatus"><option value="">—</option><option value="paid" ${o.payStatus === 'paid' ? 'selected' : ''}>${LG === 'ar' ? 'مدفوع' : 'Paid'}</option><option value="refunded" ${o.payStatus === 'refunded' ? 'selected' : ''}>${LG === 'ar' ? 'مسترد' : 'Refunded'}</option></select></label><div class="bar"><button class="btn">${LG === 'ar' ? 'حفظ التتبع' : 'Save tracking'}</button></div></form>
+${(rd('boda_returns', []).filter(r => r.orderId === o.id).map(r => `<p><b>${LG === 'ar' ? 'طلب إرجاع' : 'Return'}:</b> ${esc(r.reason)} — ${esc(r.status)} <button class="mini" data-act="retset" data-id="${esc(r.id)}" data-st="approved">${LG === 'ar' ? 'موافقة' : 'Approve'}</button> <button class="mini" data-act="retset" data-id="${esc(r.id)}" data-st="rejected">${LG === 'ar' ? 'رفض' : 'Reject'}</button></p>`).join(''))}
+<button class="btn" data-act="x_print" data-id="${esc(o.id)}">🖨️ ${t('pr_title')}</button> <button class="btn ghost" data-act="close">${t('close')}</button>`);
                     },
                     odel: d => { if (!confirm(t('o_confirm_del'))) return; wr(K.orders, rd(K.orders, []).filter(o => o.id !== d.id)); log('log_del', 'n_orders', d.id); render(); toast(t('deleted')); },
+                    retset: d => { const rs = rd('boda_returns', []), r = rs.find(x => x.id === d.id); if (!r) return; r.status = d.st; wr('boda_returns', rs); toast(t('saved')); },
                     csv: () => dl('boda-orders.csv', new Blob([csvOf([[t('th_order'), t('th_date'), t('th_cust'), t('r_phone'), t('r_city'), t('th_pay'), t('th_total'), t('th_status')]].concat(orders().map(o => [o.id, new Date(o.created).toISOString(), o.ship?.name, o.ship?.phone, o.ship?.city, o.payment, o.total, t('st_' + o.s)])))], { type: 'text/csv' })),
                     /* products */
                     padd: () => { open(pform()); fillSubs($('#pf')); },
@@ -9521,9 +9508,13 @@ ${imgField('img', x.img || '', t('h_img'))}<label class="wide">${t('h_emoji')}<i
                 document.addEventListener('submit', e => {
                     const f = e.target; e.preventDefault(); const err = f.querySelector('.err'), v = n => f.elements[n].value.trim();
                     if (f.id === 'lf') { const lb = f.querySelector('button'); lb.disabled = true; apiLogin(v('u'), f.elements.p.value).catch(e => { sessionStorage.removeItem('boda_token'); $('#lerr').textContent = e.message === 'NETWORK' ? 'مش قادر أوصل للسيرفر: ' + API_BASE : t('login_err'); }).finally(() => { lb.disabled = false; }); return; }
+                    if (f.id === 'trackf') {
+                        const all = rd(K.orders, []), o = all.find(x => x.id === f.dataset.id); if (!o) return;
+                        o.carrier = v('carrier'); o.tracking = v('tracking'); o.trackUrl = v('trackUrl'); o.proof = v('proof'); o.internal = v('internal'); o.payStatus = f.elements.payStatus.value; wr(K.orders, all); toast(t('saved')); return;
+                    }
                     if (f.id === 'hf') {
                         const i = +f.dataset.i; if (!v('title')) { err.textContent = t('h_err'); return; }
-                        const rec = { badge: v('badge'), title: v('title'), text: v('text'), b1: v('b1'), l1: v('l1'), b2: v('b2'), l2: v('l2'), emojis: v('emojis'), img: v('img') };
+                        const rec = { badge: v('badge'), title: v('title'), text: v('text'), b1: v('b1'), l1: v('l1'), b2: v('b2'), l2: v('l2'), emojis: v('emojis'), img: v('img'), start: v('start'), end: v('end') };
                         const h = HERO(); if (i >= 0) h[i] = rec; else h.push(rec); wr(K.hero, h); $('#dlg').close(); log('log_save', 'n_hero'); render(); toast(t('saved')); return;
                     }
                     if (f.id === 'shipf') {
@@ -9611,7 +9602,7 @@ ${imgField('img', x.img || '', t('h_img'))}<label class="wide">${t('h_emoji')}<i
                     if (apiOn() && sessionStorage.getItem('boda_token')) {
                         try { await loadFromApi(); await pullServerLists(); } catch (e) { sessionStorage.removeItem('boda_token'); sessionStorage.removeItem('boda_admin'); }
                     }
-                    gate();
+                gate();
                 });
             })();
         </script>
@@ -10651,7 +10642,6 @@ ${imgField('img', x.img || '', t('h_img'))}<label class="wide">${t('h_emoji')}<i
             document.documentElement.lang = template.dataset.lang || 'en';
             document.documentElement.dir = template.dataset.dir || 'ltr';
             document.body.replaceChildren(content);
-            if (!window.BODA_ADMIN && window.bodaPaintHero) window.bodaPaintHero();
             if (template.dataset.dir) {
                 document.documentElement.lang = template.dataset.lang || 'en';
                 document.documentElement.dir = template.dataset.dir;
@@ -10670,7 +10660,7 @@ ${imgField('img', x.img || '', t('h_img'))}<label class="wide">${t('h_emoji')}<i
             }
         })();
     </script>
-    <script src="support-chat.js?v=20261124q"></script>
+    <script src="support-chat.js?v=20261124u"></script>
 </body>
 
 </html>

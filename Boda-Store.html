@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>وثيقة مشروع Boda Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<style>
+body{font-family:'Tajawal',sans-serif;background:linear-gradient(135deg,#f5f7fa 0%,#c3cfe2 100%);color:#333;line-height:1.8;margin:0;padding:0}
+.container{max-width:1100px;margin:40px auto;background:#fff;border-radius:16px;box-shadow:0 20px 40px rgba(0,0,0,.1);overflow:hidden}
+.doc-header{background:linear-gradient(90deg,#0f1b2d 0%,#1e293b 100%);color:#fff;padding:50px 40px;text-align:center}
+.doc-header h1{font-size:2.6rem;font-weight:900;margin:0 0 10px;color:#fff}
+.doc-header .subtitle{font-size:1.3rem;margin:0 0 25px;opacity:.95}
+.doc-header .metadata{background:rgba(255,255,255,.15);border-radius:12px;padding:20px;max-width:800px;margin:0 auto;font-size:1.05rem}
+.doc-header .metadata p{margin:8px 0}
+.doc-header .metadata strong{color:#fda4af}
+section{padding:46px 58px;border-bottom:1px solid #eef1f4}
+h2{font-size:2rem;color:#d7263d;border-bottom:4px solid #f77f00;padding-bottom:13px;margin:0 0 28px}
+h3{font-size:1.5rem;color:#0f1b2d;margin-top:34px}
+p{margin:12px 0}
+ul{padding-right:25px;margin:15px 0;list-style:none}
+ul li{margin-bottom:10px;position:relative;padding-right:20px}
+ul li:before{content:'\f058';font-family:'Font Awesome 6 Free';font-weight:900;color:#f77f00;position:absolute;right:-20px}
+table{width:100%;border-collapse:collapse;margin:25px 0;background:#f8f9fa;border-radius:10px;overflow:hidden;box-shadow:0 5px 15px rgba(0,0,0,.05)}
+th{background:#d7263d;color:#fff;padding:14px;text-align:right;font-size:1.05rem}
+td{padding:13px 15px;border-bottom:1px solid #dee2e6;vertical-align:top}
+tr:nth-child(even) td{background:#f1f3f5}
+.highlight{background:#fff3cd;border-right:5px solid #f77f00;padding:18px 22px;border-radius:8px;margin:22px 0}
+.toc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.toc a{display:block;background:#f8fafc;border:1px solid #dbe3eb;border-right:4px solid #f77f00;padding:10px 14px;border-radius:8px;color:#0f1b2d;text-decoration:none;font-weight:700}
+.toc a:hover{background:#fff1f2}
+.wf{border:2px solid #cbd5e1;border-radius:12px;background:#fff;padding:13px;max-width:720px;margin:0 auto 24px}
+.wf .b{border:2px dashed #94a3b8;border-radius:8px;padding:11px;margin-bottom:8px;text-align:center;font-size:.88rem;color:#475569;background:#f8fafc}
+.wf .nav{background:#0f1b2d;color:#fff;border:none}
+.wf .hero{background:linear-gradient(135deg,#0f1b2d,#1e293b);color:#fff;font-weight:700;padding:22px 12px;border:none}
+.wf .cta{background:#d7263d;color:#fff;border:none;font-weight:700}
+.badge{display:inline-block;background:#0f1b2d;color:#fff;border-radius:20px;padding:2px 12px;font-size:.8rem;font-weight:700;margin-inline-start:6px}
+.badge.now{background:#457b9d}
+.badge.later{background:#f77f00}
+.phase{background:#f1faee;border-radius:12px;padding:22px;margin:22px 0;border:2px solid #a7c957}
+.doc-footer{background:#0f1b2d;color:#e2e8f0;padding:35px 40px;text-align:center}
+.doc-footer .company-name{font-size:1.3rem;font-weight:700;color:#fda4af}
+@media(max-width:768px){.doc-header,section,.doc-footer{padding:28px 18px}.doc-header h1{font-size:2rem}.container{margin:12px}.toc{grid-template-columns:1fr}table{font-size:.88rem}}
+@media print{body{background:#fff}.container{box-shadow:none;margin:0;border-radius:0}section{padding:25px 30px}}
+</style>
+</head>
+<body>
+<div class="doc-header">
+  <h1>وثيقة عمل Boda Store</h1>
+  <p class="subtitle">تجميع بيانات النظام الحالي + أفكار ملف المتاجر المتعددة بعد تحويلها لمتجر واحد</p>
+  <div class="metadata">
+    <p><strong>النموذج:</strong> Single Vendor — متجر واحد وصاحب واحد ومخزون واحد</p>
+    <p><strong>الموجود الآن:</strong> <span class="badge now">موجود</span> &nbsp; <strong>مقترح للإضافة:</strong> <span class="badge later">نضيفه بعدين</span></p>
+    <p><strong>اللغات الحالية:</strong> العربية، English، Français، Deutsch</p>
+    <p><strong>الغرض:</strong> مرجع واحد نشتغل منه على النظام من غير ما نخلط نموذج عدة بائعين</p>
+  </div>
+</div>
+<div class="container">
+
+<section id="overview">
+  <h2>1. القرار الأساسي</h2>
+  <p>Boda Store متجر واحد. كل المنتجات والطلبات والشحن والدفع والعملاء تخص صاحب المتجر. لا يوجد بائعون مستقلون، ولا عمولة، ولا تسوية بين متاجر، ولا تقسيم الطلب على محلات.</p>
+  <div class="highlight">أي فكرة من وثيقة المتاجر المتعددة تُنقل هنا فقط إذا كانت تنفع متجرًا واحدًا. ما يخص البائع والمتجر الفرعي والعمولة اتشال.</div>
+  <table>
+    <tr><th>في وثيقة المتاجر المتعددة</th><th>في Boda Store</th></tr>
+    <tr><td>متاجر وبائعون بلا حد</td><td>متجر واحد يديره الأدمن</td></tr>
+    <tr><td>سلة مجمّعة حسب البائع</td><td>سلة واحدة وشحن واحد</td></tr>
+    <tr><td>طلب رئيسي وطلبات فرعية</td><td>طلب واحد برقم واحد</td></tr>
+    <tr><td>عمولة وتسوية للبائع</td><td>الإيراد كله لصاحب المتجر</td></tr>
+    <tr><td>تقييم المتجر والبائع</td><td>تقييم المنتج فقط</td></tr>
+  </table>
+</section>
+
+<section id="toc">
+  <h2>2. خريطة العمل</h2>
+  <div class="toc">
+    <a href="#now">الموجود في النظام</a>
+    <a href="#home">الرئيسية والهيرو</a>
+    <a href="#catalog">الأقسام والمنتجات والبحث</a>
+    <a href="#buy">السلة والدفع والطلب</a>
+    <a href="#account">الحساب والطلبات</a>
+    <a href="#content">المحتوى والدعم</a>
+    <a href="#admin">لوحة الأدمن</a>
+    <a href="#later">أفكار من وثيقة المتاجر</a>
+    <a href="#more">أفكار إضافية للمتجر</a>
+    <a href="#flows">ترتيب التنفيذ</a>
+  </div>
+</section>
+
+<section id="now">
+  <h2>3. الموجود في النظام الآن</h2>
+  <ul>
+    <li>موقع صفحة واحدة: <span dir="ltr">index.html?page=</span> ولوحة على <span dir="ltr">?page=admin</span>.</li>
+    <li>أقسام: إلكترونيات، منزل وأجهزة، أزياء، جمال، رياضة، أطفال وألعاب، سيارات، كتب.</li>
+    <li>منتج فيه صورة، سعر، سعر قديم، خصم، مخزون، ماركة، حالة، ألوان، مقاسات، مكونات، ضمان، ميزات، وإخفاء وتثبيت.</li>
+    <li>شارة توثيق زرقاء لو المنتج له مستند نشط في قسم التوثيق.</li>
+    <li>سلة، شراء الآن، مفضلة، تقييم، كوبون، شحن حسب حد مجاني أو محافظة، ودفع عند الاستلام أو بطاقة أو بوابة.</li>
+    <li>حساب محلي: تسجيل ودخول وكلمة سر، وطلباتي بحالات الانتظار والتجهيز والشحن والتسليم والإلغاء.</li>
+    <li>هيرو، إعلان، صفحات مساعدة وخصوصية وشروط بأربع لغات، شات دعم، وإعلانات.</li>
+    <li>حفظ الأدمن يوصل للمتجر على نفس الجهاز فورًا، وللزوار عبر ملف البيانات المشترك.</li>
+  </ul>
+</section>
+
+<section id="home">
+  <h2>4. الرئيسية والهيرو</h2>
+  <table>
+    <tr><th>الجزء</th><th>البيانات</th><th>الحالة</th></tr>
+    <tr><td>شريط الإعلان</td><td>إظهار، نص، نص الرابط، الرابط</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>الهيدر</td><td>بحث، مفضلة، سلة، لغة، إشعارات، إعدادات</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>شريط الأقسام</td><td>كل الأقسام والأقسام الفرعية</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>الهيرو</td><td>شارة، عنوان، وصف، زرّان وروابطهما، صورة، إيموجي، ترتيب الشرائح</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>جدولة الشريحة</td><td>تاريخ بداية ونهاية لكل سلايد</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>شبكة المنتجات</td><td>مميزة، عروض، وصولات جديدة</td><td><span class="badge now">موجود</span></td></tr>
+  </table>
+  <p>شريط التحديد في الهيرو يظهر عند تعليم شريحة أو أكثر ويختفي عند الصفر، مثل المنتجات.</p>
+</section>
+
+<section id="catalog">
+  <h2>5. الأقسام والمنتج والبحث</h2>
+  <h3>قائمة المنتجات</h3>
+  <ul>
+    <li>مسار: الرئيسية، القسم، القسم الفرعي. <span class="badge now">موجود</span></li>
+    <li>فلاتر التوفر والعروض والقسم. <span class="badge now">موجود</span></li>
+    <li>فلتر سعر، ماركة، لون، مقاس، وترتيب الأحدث والأرخص والأعلى تقييمًا. <span class="badge now">موجود</span></li>
+  </ul>
+  <h3>تفاصيل المنتج</h3>
+  <table>
+    <tr><th>البيان</th><th>الحالة</th></tr>
+    <tr><td>صورة، اسم، وصف، سعر، سعر قديم، مخزون</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>ألوان ومقاسات ومكونات وخيارات</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>معرض صور إضافي وتكبير الصورة</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>مخزون مستقل لكل لون/مقاس</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>منتجات من نفس القسم</td><td><span class="badge now">موجود</span></td></tr>
+  </table>
+  <h3>البحث</h3>
+  <ul>
+    <li>بحث من الهيدر ونتائج في صفحة المنتجات. <span class="badge now">موجود</span></li>
+    <li>كلمة بحث في الأدمن تفتح قسمًا أو منتجًا. <span class="badge now">موجود</span></li>
+    <li>اقتراحات أثناء الكتابة، وتجاهل الهمزات والتشكيل. <span class="badge now">موجود</span></li>
+  </ul>
+  <h3>المفضلة</h3>
+  <ul>
+    <li>حفظ وإزالة، وحالة فاضية ترجع للتسوق. <span class="badge now">موجود</span></li>
+    <li>تنبيه لو السعر نزل أو المخزون رجع. <span class="badge now">موجود</span></li>
+  </ul>
+</section>
+
+<section id="buy">
+  <h2>6. السلة والدفع والطلب</h2>
+  <table>
+    <tr><th>الخطوة</th><th>البيانات والقواعد</th><th>الحالة</th></tr>
+    <tr><td>السلة</td><td>صورة، اسم، خيارات، سعر، كمية، حذف، وإجمالي. الكمية لا تتجاوز المتوفر.</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>الشحن</td><td>رسوم افتراضية، حد مجاني، مدة، ورسوم المحافظة والمنطقة.</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>الكوبون</td><td>نسبة أو مبلغ ثابت، تاريخ، حد استخدام، ومنتجات محددة أو الكل.</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>الضريبة</td><td>نسبة من الإعدادات تُضاف على الإجمالي.</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>الدفع</td><td>عند الاستلام، بطاقة، فودافون كاش، إنستا باي، PayPal، فوري، Apple/Google Pay. التفعيل من الأدمن.</td><td><span class="badge now">موجود</span></td></tr>
+    <tr><td>بوابة حقيقية</td><td>تحصيل أونلاين من شركة دفع. رقم البطاقة الكامل لا يتخزن. الأدمن يقدر يعلّم الطلب مدفوع أو مسترد لحد ما الحساب البنكي يتوصل.</td><td><span class="badge later">نضيفه بعدين</span></td></tr>
+    <tr><td>التتبع</td><td>رقم بوليصة ورابط شركة الشحن على الطلب.</td><td><span class="badge now">موجود</span></td></tr>
+  </table>
+  <p>حالات الطلب الحالية: قيد الانتظار، قيد التجهيز، تم الشحن، تم التسليم، ملغي. العميل يعدّل أو يلغي والطلب ما زال قيد الانتظار.</p>
+  <div class="phase">
+    <h3>مسار الشراء</h3>
+    <p>تصفح أو بحث، ثم المنتج، ثم السلة أو شراء الآن، ثم العنوان والشحن، ثم الدفع، ثم تأكيد الطلب، ثم التجهيز والشحن والتسليم.</p>
+  </div>
+</section>
+
+<section id="account">
+  <h2>7. الحساب والطلبات</h2>
+  <ul>
+    <li>تسجيل بالاسم والبريد أو الهاتف وكلمة السر وتأكيدها، ودخول وتبديل حساب. <span class="badge now">موجود</span></li>
+    <li>الشراء كضيف يتقفل من إعدادات الأدمن. <span class="badge now">موجود</span></li>
+    <li>طلباتي وإعادة الطلب وتقييم المنتج. <span class="badge now">موجود</span></li>
+    <li>دفتر عناوين محفوظ، ودخول برمز OTP بدل كلمة السر. <span class="badge now">موجود</span></li>
+    <li>إرجاع خلال 14 يومًا للمنتج غير المستخدم، والمبلغ يرجع لنفس وسيلة الدفع بعد الموافقة. السياسة مكتوبة في الشروط. <span class="badge now">موجود</span> كنص، و<span class="badge now">موجود</span> كطلب إرجاع داخل النظام.</li>
+  </ul>
+</section>
+
+<section id="content">
+  <h2>8. المحتوى والدعم</h2>
+  <ul>
+    <li>مساعدة، خصوصية، شروط، من نحن، وتواصل معنا. نصوص المساعدة والخصوصية والشروط بأربع لغات من الأدمن. <span class="badge now">موجود</span></li>
+    <li>شات دعم يرسل الرسالة للأدمن، مع أسئلة جاهزة عن الطلب والشحن والدفع. <span class="badge now">موجود</span></li>
+    <li>مراجعة التقييم قبل نشره، ورد المتجر على التقييم. <span class="badge now">موجود</span></li>
+  </ul>
+</section>
+
+<section id="admin">
+  <h2>9. لوحة الأدمن — البيانات الموجودة</h2>
+  <table>
+    <tr><th>القسم</th><th>البيانات التي تُدار</th></tr>
+    <tr><td>المنتجات</td><td>الاسم، القسم، السعر، القديم، الكمية، الصور، الوصف، الميزات، الخيارات، الإخفاء، التثبيت، الأرشفة</td></tr>
+    <tr><td>الأقسام</td><td>الاسم، الوصف، الصورة، الأقسام الفرعية</td></tr>
+    <tr><td>التوثيق</td><td>عنوان، منتج، نوع المستند، نسخة، تاريخ، رابط، ونص. النشط يظهر شارة</td></tr>
+    <tr><td>الهيرو</td><td>شارة، عنوان، وصف، أزرار، صورة، إيموجي، ترتيب، حذف جماعي</td></tr>
+    <tr><td>الصفحات</td><td>مساعدة وخصوصية وشروط، عنوان ونص بكل لغة، ترتيب، إظهار</td></tr>
+    <tr><td>الطلبات</td><td>الحالة، بيانات الشحن، الأصناف، والإجمالي</td></tr>
+    <tr><td>الشحن والمحافظات</td><td>تفعيل، رسوم، حد مجاني، مدة، رسوم منطقة</td></tr>
+    <tr><td>العروض والكوبونات والإعلانات</td><td>خصم، كود، فترة، مكان الإعلان، صورة ورابط</td></tr>
+    <tr><td>الرسائل والتنبيهات</td><td>رسائل التواصل والشات، ونص يظهر للزائر</td></tr>
+    <tr><td>الإعدادات</td><td>اسم المتجر، تواصل، سوشيال، ضريبة، صيانة، ضيف، تقييمات، نشرة</td></tr>
+    <tr><td>التقارير</td><td>طلبات ومنتجات وعملاء ومدن، خلال فترة</td></tr>
+  </table>
+  <p>الدخول على الموقع: أول كلمة سر من 8 حروف تُحفظ في المتصفح لصاحب المتجر. اسم المستخدم المعتاد admin.</p>
+</section>
+
+<section id="later">
+  <h2>10. أفكار نضيفها في النظام</h2>
+  <p>دي المجموعة اللي ناخدها من وثيقة المتاجر المتعددة بعد ما نشيل تعدد البائعين، وهي مناسبة لـ Boda Store.</p>
+  <h3>التشغيل</h3>
+  <ul>
+    <li>مخزون لكل تركيبة لون ومقاس، ومنع البيع لو التركيبة خلصت.</li>
+    <li>تنبيه نقص المخزون موجود، والمنتج كميته صفر يتقفل شراؤه. <span class="badge now">موجود</span></li>
+    <li>رقم تتبع وشركة الشحن على الطلب، والعميل يشوفهم في طلباتي. <span class="badge now">موجود</span></li>
+    <li>طلب إرجاع من صفحة الطلب، والموافقة أو الرفض من تفاصيل الطلب في الأدمن. <span class="badge now">موجود</span></li>
+    <li>فاتورة وطباعة بوليصة من شاشة الطلب.</li>
+  </ul>
+  <h3>العميل</h3>
+  <ul>
+    <li>العناوين اللي العميل استخدمها في الدفع تتحفظ ويختارها في الطلب الجاي. <span class="badge now">موجود</span></li>
+    <li>تنبيه رجوع التوفر أو نزول السعر للمنتج المحفوظ. <span class="badge now">موجود</span></li>
+    <li>مراجعة التقييم قبل ما يظهر، ورد واحد من المتجر.</li>
+  </ul>
+  <h3>التسويق والمحتوى</h3>
+  <ul>
+    <li>جدولة شريحة الهيرو بتاريخ بداية ونهاية. <span class="badge now">موجود</span></li>
+    <li>عنوان ووصف سيو لكل صفحة من الأدمن، وهو موجود جزئيًا في قسم السيو.</li>
+    <li>شرائح الهيرو لا تستبدل الصور الأصلية إلا لما الأدمن يحفظ صورة فعلًا.</li>
+  </ul>
+  <h3>الدفع والشحن في مصر</h3>
+  <table>
+    <tr><th>الاتجاه</th><th>الاستخدام لمتجر واحد</th></tr>
+    <tr><td>الدفع عند الاستلام</td><td>أساسي، ومتاح أو مقفول حسب المحافظة</td></tr>
+    <tr><td>فودافون كاش وإنستا باي وفوري</td><td>موجود كتفعيل وبيانات حساب، والتحصيل الآلي ييجي بعدين</td></tr>
+    <tr><td>فيزا وماستركارد</td><td>عبر بوابة واحدة لصاحب المتجر، مش لكل بائع</td></tr>
+    <tr><td>شركات الشحن</td><td>ربط شركة واحدة أو أكثر، والرسوم تفضل حسب المحافظة</td></tr>
+  </table>
+  <div class="highlight">لا نضيف: فتح متجر للعميل، عمولة، تسوية بائع، عزل بيانات بين متاجر، أو تقييم بائع.</div>
+</section>
+
+<section id="more">
+  <h2>11. أفكار إضافية تناسب Boda Store</h2>
+  <p>دي أفكار زيادة على اللي في الملف، ومتجر واحد يقدر يشغّلها من غير بائعين.</p>
+  <h3>البيع على الموقع</h3>
+  <ul>
+    <li>آخر المنتجات اللي العميل فتحها، تظهر تحت صفحة المنتج. <span class="badge now">موجود</span></li>
+    <li>مقارنة منتجين أو ثلاثة من نفس القسم: السعر، الضمان، والمواصفات. <span class="badge now">موجود</span></li>
+    <li>عرض «يُشترى معه» يختاره الأدمن لكل منتج. <span class="badge now">موجود</span></li>
+    <li>عدّاد لعرض ينتهي، مربوط بشريحة الهيرو أو بالمنتج. <span class="badge now">موجود</span></li>
+    <li>هدية تلقائية لما الطلب يعدّي مبلغًا يحدده الأدمن. <span class="badge now">موجود</span></li>
+    <li>كوبون أول طلب يتطبق لو الحساب جديد. <span class="badge now">موجود</span></li>
+    <li>حد أدنى للطلب، ورسوم زيادة على الدفع عند الاستلام. <span class="badge now">موجود</span></li>
+    <li>الاستلام من المحل بدل الشحن، من غير رسوم توصيل. <span class="badge now">موجود</span></li>
+    <li>موعد توصيل: اليوم أو بكرة، وفترة صباحية أو مسائية. <span class="badge now">موجود</span></li>
+    <li>ملاحظة للمندوب على العنوان. <span class="badge now">موجود</span></li>
+  </ul>
+  <h3>المنتج والثقة</h3>
+  <ul>
+    <li>دليل المقاسات لكل قسم أزياء، يفتح من صفحة المنتج. <span class="badge now">موجود</span></li>
+    <li>مستند التوثيق والضمان يظهر زر تحميله في صفحة المنتج، مش شارة بس. <span class="badge now">موجود</span></li>
+    <li>سؤال وجواب تحت المنتج، والأدمن يرد من الرسائل. <span class="badge now">موجود</span></li>
+    <li>تاريخ متوقع لرجوع منتج غير متوفر. <span class="badge now">موجود</span></li>
+    <li>مشاركة رابط المنتج. <span class="badge now">موجود</span></li>
+  </ul>
+  <h3>الطلب بعد الشراء</h3>
+  <ul>
+    <li>نقاط ولاء: كل طلب يضيف نقاط، والنقاط تخصم في الطلب الجاي. <span class="badge now">موجود</span></li>
+    <li>فاتورة عربية فيها اسم المتجر والأصناف والضريبة والشحن. <span class="badge now">موجود</span></li>
+    <li>صورة إثبات تسليم يرفعها الأدمن على الطلب. <span class="badge now">موجود</span></li>
+    <li>ملاحظة داخلية على الطلب يشوفها الأدمن فقط. <span class="badge now">موجود</span></li>
+    <li>البحث عن طلب برقم الطلب وآخر أرقام الموبايل، من غير تسجيل دخول. <span class="badge now">موجود</span></li>
+  </ul>
+  <h3>الأدمن</h3>
+  <ul>
+    <li>ترتيب بلوكات الصفحة الرئيسية: الهيرو، الأقسام، العروض، والوصولات الجديدة. <span class="badge now">موجود</span></li>
+    <li>ملخص يومي: عدد الطلبات والمبلغ، يظهر في لوحة المعلومات. <span class="badge now">موجود</span></li>
+    <li>قفل حساب عميل من قائمة العملاء، ويمنعه من تسجيل الدخول. <span class="badge now">موجود</span></li>
+    <li>البحث بكود المنتج من خانة البحث في الموقع. <span class="badge now">موجود</span></li>
+  </ul>
+</section>
+
+<section id="flows">
+  <h2>12. ترتيب التنفيذ المقترح</h2>
+  <div class="phase">
+    <h3>نشتغل عليه الأول</h3>
+    <p>تثبيت الحفظ من الأدمن إلى المتجر، الهيرو، المنتجات، الصفحات، الشحن، والكوبونات. من غير رفع يدوي لكل تعديل.</p>
+  </div>
+  <div class="phase">
+    <h3>بعدها</h3>
+    <p>تتبع الشحنة، طلب الإرجاع، دفتر العناوين، وتنبيه المخزون.</p>
+  </div>
+  <div class="phase">
+    <h3>بعد ما الدفع الحقيقي يبقى جاهز</h3>
+    <p>بوابة واحدة، تأكيد الدفع، والاسترداد على نفس الطلب.</p>
+  </div>
+</section>
+
+<div class="doc-footer">
+  <div class="company-name">Boda Store</div>
+  <p>Single vendor — متجر واحد، مخزون واحد، طلب واحد</p>
+</div>
+</div>
+</body>
+</html>
