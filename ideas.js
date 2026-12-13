@@ -8,7 +8,11 @@
         return Object.assign({ minOrder: 0, codFee: 0, pickupOn: false, pickupAddr: '', giftMin: 0, giftId: '', firstCode: '', pointsRate: 0, pointValue: 0, maxPointPct: 30, guides: {} }, rd('boda_store_ideas', {}));
     }
     function metas() { return rd('boda_product_meta', {}); }
-    function meta(id) { return metas()[id] || {}; }
+    function meta(id) {
+        var m = metas()[id] || {};
+        var p = products().filter(function (x) { return x.id === id; })[0] || {};
+        return { gallery: (m.gallery && m.gallery.length ? m.gallery : p.gallery) || [], variants: m.variants || p.variants || '', with: m.with || p.with || '', ends: m.ends || p.ends || '', restock: m.restock || p.restock || '' };
+    }
     function products() { try { return typeof allProducts === 'function' ? allProducts() : (window.BODA_PRODUCTS || []); } catch (e) { return window.BODA_PRODUCTS || []; } }
     function toast(m) { if (typeof window.toast === 'function') window.toast(m); }
     function css() {
@@ -143,94 +147,9 @@
         var b = document.createElement('button'); b.type = 'button'; b.textContent = 'مسح'; b.onclick = function () { wr('boda_compare', []); bar.remove(); };
         bar.appendChild(b); document.body.appendChild(bar);
     }
-    function catalog() {
-        var base = (window.BODA_PRODUCTS || []).slice(), a = rd('boda_admin_products', {});
-        var edits = a.edits || {}, deleted = a.deleted || [];
-        return base.map(function (p) { return Object.assign({}, p, edits[p.id] || {}); }).concat(a.added || []).filter(function (p) { return deleted.indexOf(p.id) < 0; });
-    }
-    function adminPage() {
-        var view = document.querySelector('#view .content'); if (!view || view.dataset.ideaAdmin) return;
-        view.dataset.ideaAdmin = '1';
-        var cfg = ideas(), today = new Date(); today.setHours(0, 0, 0, 0);
-        var orders = rd('boda_orders', []).filter(function (o) { return o && o.created >= today.getTime() && !o.cancelled; });
-        var sum = orders.reduce(function (n, o) { return n + (+o.total || 0); }, 0);
-        var reviews = [];
-        Object.keys(rd('boda_reviews', {})).forEach(function (pid) {
-            (rd('boda_reviews', {})[pid] || []).forEach(function (r, i) { if (r && r.approved === false) reviews.push({ pid: pid, i: i, r: r }); });
-        });
-        var qs = rd('boda_qa', []).filter(function (q) { return q && !q.a; });
-        view.innerHTML = '<div class="idea-admin"><h1>أفكار المتجر</h1><p>الإعدادات دي بتظهر في المتجر. صور الهيرو الأصلية مش بتتغير من هنا.</p>' +
-            '<div class="box"><h2>ملخص اليوم</h2><p>' + orders.length + ' طلب · ' + sum + '</p></div>' +
-            '<form id="idea-cfg"><h2>قواعد البيع</h2>' +
-            '<label>أقل مبلغ للطلب<input name="minOrder" type="number" value="' + esc(cfg.minOrder || 0) + '"></label>' +
-            '<label>رسوم إضافية للدفع عند الاستلام<input name="codFee" type="number" value="' + esc(cfg.codFee || 0) + '"></label>' +
-            '<label>تفعيل الاستلام من المحل <input name="pickupOn" type="checkbox" ' + (cfg.pickupOn ? 'checked' : '') + '></label>' +
-            '<label>عنوان المحل<input name="pickupAddr" value="' + esc(cfg.pickupAddr || '') + '"></label>' +
-            '<label>هدية لو الطلب عدّى مبلغ<input name="giftMin" type="number" value="' + esc(cfg.giftMin || 0) + '"></label>' +
-            '<label>كود منتج الهدية<input name="giftId" value="' + esc(cfg.giftId || '') + '"></label>' +
-            '<label>كوبون أول طلب<input name="firstCode" value="' + esc(cfg.firstCode || '') + '"></label>' +
-            '<label>نقاط لكل وحدة من المبلغ<input name="pointsRate" type="number" step="0.01" value="' + esc(cfg.pointsRate || 0) + '"></label>' +
-            '<label>قيمة النقطة<input name="pointValue" type="number" step="0.01" value="' + esc(cfg.pointValue || 0) + '"></label>' +
-            '<label>أقصى خصم بالنقاط %<input name="maxPointPct" type="number" value="' + esc(cfg.maxPointPct || 30) + '"></label>' +
-            '<label>دليل المقاسات: قسم | النص، سطر لكل قسم<textarea name="guides" rows="4">' + esc(Object.keys(cfg.guides || {}).map(function (k) { return k + '|' + cfg.guides[k]; }).join('\n')) + '</textarea></label>' +
-            '<label>ترتيب أقسام الرئيسية بعد الهيرو: featured,offers,new<input name="blocks" value="' + esc(cfg.blocks || '') + '"></label>' +
-            '<button class="btn" type="submit">حفظ القواعد</button></form>' +
-            '<form id="idea-meta"><h2>تفاصيل منتج</h2><label>المنتج<select name="id">' + catalog().map(function (p) { return '<option value="' + esc(p.id) + '">' + esc(p.name) + ' (' + esc(p.id) + ')</option>'; }).join('') + '</select></label>' +
-            '<label>صور إضافية، سطر لكل رابط<textarea name="gallery" rows="3"></textarea></label>' +
-            '<label>مخزون اللون والمقاس: لون|مقاس|كمية<textarea name="variants" rows="4" placeholder="أحمر|L|3"></textarea></label>' +
-            '<label>يُشترى معه: أكواد مفصولة بفاصلة<input name="with"></label>' +
-            '<label>نهاية العرض<input name="ends" type="datetime-local"></label>' +
-            '<label>تاريخ رجوع المخزون<input name="restock" type="date"></label>' +
-            '<button class="btn" type="submit">حفظ المنتج</button></form>' +
-            '<div class="box"><h2>تقييمات بانتظار الموافقة</h2>' + (reviews.length ? reviews.map(function (x) { return '<p>' + esc(x.r.user) + ' · ' + esc(x.r.text || '') + ' <button type="button" data-ok="' + esc(x.pid) + '|' + x.i + '">نشر</button> <input data-reply="' + esc(x.pid) + '|' + x.i + '" placeholder="رد المتجر"></p>'; }).join('') : '<p>مفيش</p>') + '</div>' +
-            '<div class="box"><h2>أسئلة بلا رد</h2>' + (qs.length ? qs.map(function (q) { return '<p><b>' + esc(q.q) + '</b><br><input data-ans="' + esc(q.id) + '" placeholder="الرد"><button type="button" data-send="' + esc(q.id) + '">رد</button></p>'; }).join('') : '<p>مفيش</p>') + '</div></div>';
-        document.getElementById('idea-cfg').onsubmit = function (e) {
-            e.preventDefault();
-            var f = e.target, guides = {};
-            String(f.guides.value || '').split(/\n/).forEach(function (line) { var i = line.indexOf('|'); if (i > 0) guides[line.slice(0, i).trim()] = line.slice(i + 1).trim(); });
-            wr('boda_store_ideas', { minOrder: +f.minOrder.value || 0, codFee: +f.codFee.value || 0, pickupOn: f.pickupOn.checked, pickupAddr: f.pickupAddr.value.trim(), giftMin: +f.giftMin.value || 0, giftId: f.giftId.value.trim(), firstCode: f.firstCode.value.trim(), pointsRate: +f.pointsRate.value || 0, pointValue: +f.pointValue.value || 0, maxPointPct: +f.maxPointPct.value || 30, guides: guides, blocks: f.blocks.value.trim() });
-            alert('تم الحفظ');
-        };
-        var mf = document.getElementById('idea-meta');
-        function loadMeta() {
-            var m = meta(mf.id.value);
-            mf.gallery.value = (m.gallery || []).join('\n'); mf.variants.value = m.variants || ''; mf.with.value = m.with || ''; mf.ends.value = m.ends || ''; mf.restock.value = m.restock || '';
-        }
-        mf.id.onchange = loadMeta; loadMeta();
-        mf.onsubmit = function (e) {
-            e.preventDefault();
-            var all = metas();
-            all[mf.id.value] = { gallery: mf.gallery.value.split(/\n/).map(function (x) { return x.trim(); }).filter(Boolean), variants: mf.variants.value, with: mf.with.value.trim(), ends: mf.ends.value, restock: mf.restock.value };
-            wr('boda_product_meta', all); alert('تم حفظ المنتج');
-        };
-        view.onclick = function (e) {
-            var t = e.target;
-            if (t.dataset.ok) {
-                var parts = t.dataset.ok.split('|'), all = rd('boda_reviews', {}), row = (all[parts[0]] || [])[+parts[1]];
-                if (row) { row.approved = true; var reply = view.querySelector('[data-reply="' + t.dataset.ok + '"]'); if (reply && reply.value.trim()) row.reply = reply.value.trim(); wr('boda_reviews', all); t.closest('p').remove(); }
-            }
-            if (t.dataset.send) {
-                var allQ = rd('boda_qa', []), q = allQ.filter(function (x) { return x.id === t.dataset.send; })[0], input = view.querySelector('[data-ans="' + t.dataset.send + '"]');
-                if (q && input && input.value.trim()) { q.a = input.value.trim(); wr('boda_qa', allQ); t.closest('p').remove(); }
-            }
-        };
-    }
-    function bootAdmin() {
-        function link() {
-            var nav = document.getElementById('nav'); if (!nav || nav.querySelector('[href="#ideas"]')) return;
-            var a = document.createElement('a'); a.href = '#ideas'; a.textContent = '✨ أفكار المتجر';
-            if (location.hash === '#ideas') a.className = 'on';
-            nav.appendChild(a);
-        }
-        link();
-        new MutationObserver(link).observe(document.getElementById('side') || document.body, { childList: true, subtree: true });
-        window.addEventListener('hashchange', function () { if (location.hash === '#ideas') setTimeout(adminPage, 30); });
-        if (location.hash === '#ideas') setTimeout(adminPage, 400);
-        setInterval(function () { if (location.hash === '#ideas' && !document.querySelector('#idea-cfg')) adminPage(); }, 1000);
-    }
     document.addEventListener('DOMContentLoaded', function () {
         css();
-        if (window.BODA_ADMIN) { bootAdmin(); return; }
+        if (window.BODA_ADMIN) return;
         drawCompare();
         reorderHome();
         var n = 0, t = setInterval(function () {

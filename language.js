@@ -686,6 +686,7 @@ Unverified products || المنتجات غير الموثقة || Produits non v�
         [/^Showing (\d+) of (\d+) products$/, { ar: 'عرض {1} من {2} منتج', fr: 'Affichage de {1} sur {2} produits', de: '{1} von {2} Produkten angezeigt' }],
         [/^You rated (\d)\/5 · (.+)$/, { ar: 'قيّمت {1}/5 · {2}', fr: 'Votre note : {1}/5 · {2}', de: 'Ihre Bewertung: {1}/5 · {2}' }],
         [/^(.+) added to cart$/, { ar: 'تمت إضافة {1} إلى السلة', fr: '{1} ajouté au panier', de: '{1} zum Warenkorb hinzugefügt' }, 1],
+        [/^(.+) removed from cart$/, { ar: 'تمت إزالة {1} من السلة', fr: '{1} retiré du panier', de: '{1} aus dem Warenkorb entfernt' }, 1],
         [/^Rated (.+) (★+)$/, { ar: 'تم تقييم {1} {2}', fr: '{1} noté {2}', de: '{1} bewertet {2}' }, 1],
         [/^Order (\S+) is now (\w+)$/, { ar: 'الطلب {1} أصبح الآن: {2}', fr: 'La commande {1} est maintenant : {2}', de: 'Bestellung {1} ist jetzt: {2}' }],
         [/^Order (\S+) placed \((.+)\)\.$/, { ar: 'تم تأكيد الطلب {1} ({2}).', fr: 'Commande {1} passée ({2}).', de: 'Bestellung {1} aufgegeben ({2}).' }],

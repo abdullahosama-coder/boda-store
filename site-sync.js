@@ -122,6 +122,6 @@
 
     window.BODA_SYNC_READY = pull().then(function (data) { applySnap(data); }).catch(function () { });
     setInterval(function () {
-        pull().then(function (data) { if (applySnap(data)) location.reload(); }).catch(function () { });
+        pull().then(function (data) { applySnap(data); }).catch(function () { });
     }, 8000);
 })();

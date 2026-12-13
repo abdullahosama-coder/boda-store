@@ -10,7 +10,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
-    <link rel="stylesheet" href="style.css?v=20261124u">
+    <link rel="stylesheet" href="style.css?v=20261124y">
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
     <script>
         /* The admin panel (?page=admin) only needs the catalog data; it skips the store scripts and stylesheet. */
@@ -27,8 +27,8 @@
                 window.addEventListener('load', function () { toTop(); setTimeout(toTop, 120); });
                 window.addEventListener('pageshow', function (e) { if (e.persisted) window.scrollTo(0, 0); });
             }
-            (admin ? ['site-sync.js', 'auto-translate.js', 'products-data.js', 'pages-content.js', 'backend-link.js', 'ideas.js'] : ['site-sync.js', 'auto-translate.js', 'language.js', 'pages-content.js', 'products-data.js', 'backend-link.js', 'app.js', 'lazy-load.js', 'search-suggest.js', 'order-flow.js', 'order-confirm.js', 'product-extras.js', 'support-chat.js', 'ideas.js']).forEach(function (f) {
-                document.write('<script src="' + f + '?v=20261124u" defer><\/script>');
+            (admin ? ['site-sync.js', 'auto-translate.js', 'products-data.js', 'pages-content.js', 'backend-link.js'] : ['site-sync.js', 'auto-translate.js', 'language.js', 'pages-content.js', 'products-data.js', 'backend-link.js', 'app.js', 'lazy-load.js', 'search-suggest.js', 'order-flow.js', 'order-confirm.js', 'product-extras.js', 'support-chat.js', 'ideas.js']).forEach(function (f) {
+                document.write('<script src="' + f + '?v=20261124y" defer><\/script>');
             });
             if (admin) document.write('<style>link[href="style.css"]{display:none}</style>');
         })();
@@ -8605,6 +8605,10 @@ ${p.id ? `<label>${t('f_code')}<input value="${esc(p.id)}" disabled></label>` : 
 <label>${t('f_sizes')}<input name="sizes" value="${esc((p.sizes || []).join(', '))}"></label>
 <label class="wide">${t('f_components')}<textarea name="components" rows="3">${esc((p.components || []).join('\n'))}</textarea></label>
 <label>${t('f_warranty')}<input name="warranty" value="${esc(p.warranty)}"></label>
+<label class="wide">${LG === 'ar' ? 'مخزون اللون والمقاس (لون|مقاس|كمية)' : 'Color and size stock (color|size|qty)'}<textarea name="variants" rows="3" placeholder="أحمر|L|3">${esc(p.variants || '')}</textarea></label>
+<label>${LG === 'ar' ? 'يُشترى معه (أكواد)' : 'Bought with (product codes)'}<input name="with" value="${esc(p.with || '')}"></label>
+<label>${LG === 'ar' ? 'نهاية العرض' : 'Offer ends'}<input name="ends" type="datetime-local" value="${esc(p.ends || '')}"></label>
+<label>${LG === 'ar' ? 'تاريخ رجوع المخزون' : 'Restock date'}<input name="restock" type="date" value="${esc(p.restock || '')}"></label>
 <label>${t('f_options')}<input name="options" value="${esc((p.options || []).join(', '))}"></label>
 ${imgField('img', p.img || '', t('f_imgmain'))}
 <label class="wide">${t('f_gallery')}<textarea name="gallery" rows="2">${esc((p.gallery || []).join('\n'))}</textarea></label>
@@ -8643,7 +8647,8 @@ ${imgField('img', p.img || '', t('f_imgmain'))}
 <div class="g2"><label>${t('c_name')}<input name="name" required value="${esc(c.name)}" ${c.name ? 'readonly' : ''}></label>${imgField('img', c.img || '', t('c_icon'))}
 <label class="wide">${t('c_shop')}<input name="shop" value="${esc(c.shop)}" placeholder="Shop ..."></label>
 <label class="wide">${t('c_desc')}<input name="desc" value="${esc(c.desc)}"></label><label class="wide">${t('c_long')}<input name="long" value="${esc(c.long)}"></label>
-<label class="wide">${t('c_subs')}<textarea name="subs" rows="4">${esc(c.subs.join('\n'))}</textarea></label></div><div class="note">${t('c_note')}</div>
+<label class="wide">${t('c_subs')}<textarea name="subs" rows="4">${esc(c.subs.join('\n'))}</textarea></label>
+<label class="wide">${LG === 'ar' ? 'دليل المقاسات' : 'Size guide'}<textarea name="sizeGuide" rows="3">${esc(c.sizeGuide || '')}</textarea></label></div><div class="note">${t('c_note')}</div>
 <p class="err"></p><div class="bar"><button class="btn">${t('save')}</button><button type="button" class="btn ghost" data-act="close">${t('cancel')}</button></div></form>`;
                 }
 
@@ -8923,7 +8928,12 @@ ${k === 'warn' && sys.length ? `<div class="box slim"><h2>${t('sys_alerts')}</h2
 <a class="mini" href="mailto:${esc(x.email)}">${t('msg_reply')}</a><button class="mini" data-act="mread" data-id="${esc(x.id)}">${x.read ? t('msg_unread') : t('msg_read')}</button><button class="mini del" data-act="mdel" data-id="${esc(x.id)}">${t('del')}</button></div>`).join('') : `<div class="empty tw">${t('msg_none')}</div>`;
                 }
                 function msgsView() {
-                    return `<h1>${t('n_msgs')}</h1><p class="sub">${t('msg_sub')}</p><div class="filters"><input type="search" placeholder="${t('search')}" value="${esc(S.mq || '')}" data-q="mq" data-v="msgs"><select data-q="ms" data-v="msgs"><option value="">${t('m_allst')}</option><option value="new" ${S.ms === 'new' ? 'selected' : ''}>${t('m_st_new')}</option><option value="read" ${S.ms === 'read' ? 'selected' : ''}>${t('m_st_read')}</option></select></div><div id="tbl">${msgList()}</div>`;
+                    const reviews = [];
+                    Object.entries(rd('boda_reviews', {})).forEach(([pid, list]) => (list || []).forEach((r, i) => { if (r && r.approved === false) reviews.push({ pid, i, r }); }));
+                    const qs = rd('boda_qa', []).filter(q => q && !q.a);
+                    return `<h1>${t('n_msgs')}</h1><p class="sub">${t('msg_sub')}</p><div class="filters"><input type="search" placeholder="${t('search')}" value="${esc(S.mq || '')}" data-q="mq" data-v="msgs"><select data-q="ms" data-v="msgs"><option value="">${t('m_allst')}</option><option value="new" ${S.ms === 'new' ? 'selected' : ''}>${t('m_st_new')}</option><option value="read" ${S.ms === 'read' ? 'selected' : ''}>${t('m_st_read')}</option></select></div><div id="tbl">${msgList()}</div>
+<div class="box" style="margin-top:16px"><h2>${LG === 'ar' ? 'تقييمات بانتظار الموافقة' : 'Reviews waiting for approval'}</h2>${reviews.length ? reviews.map(x => `<p>${esc(x.r.user)} · ${esc(x.r.text || '')} <input data-reply="${esc(x.pid)}|${x.i}" placeholder="${LG === 'ar' ? 'رد المتجر' : 'Store reply'}"> <button class="mini" data-act="revok" data-id="${esc(x.pid)}|${x.i}">${LG === 'ar' ? 'نشر' : 'Publish'}</button></p>`).join('') : `<p class="empty">${t('none')}</p>`}</div>
+<div class="box"><h2>${LG === 'ar' ? 'أسئلة المنتجات' : 'Product questions'}</h2>${qs.length ? qs.map(q => `<p><b>${esc(q.q)}</b><br><input data-ans="${esc(q.id)}" placeholder="${LG === 'ar' ? 'الرد' : 'Reply'}"> <button class="mini" data-act="qasend" data-id="${esc(q.id)}">${LG === 'ar' ? 'رد' : 'Reply'}</button></p>`).join('') : `<p class="empty">${t('none')}</p>`}</div>`;
                 }
                 Object.assign(K, { hero: 'boda_hero', site: 'boda_site' });
                 const DEF_HERO = [
@@ -8971,7 +8981,8 @@ ${imgField('img', x.img || '', t('h_img'))}<label class="wide">${t('h_emoji')}<i
 <div class="box"><h2>${t('s_contact')}</h2><label>${t('s_email')}<input name="email" type="email" value="${esc(s.contact.email)}"></label><label>${t('s_phone')}<input name="phone" value="${esc(s.contact.phone)}"></label><label>${t('s_addr')}<input name="address" value="${esc(s.contact.address)}"></label><label>${t('s_hours')}<input name="hours" value="${esc(s.contact.hours)}"></label><div class="g2"><label>📧 ${LG === 'ar' ? 'أيقونة البريد' : 'Email icon'}<input name="i_email" maxlength="8" value="${esc(s.contact.emailIcon)}"></label><label>📞 ${LG === 'ar' ? 'أيقونة الهاتف' : 'Phone icon'}<input name="i_phone" maxlength="8" value="${esc(s.contact.phoneIcon)}"></label><label>📍 ${LG === 'ar' ? 'أيقونة العنوان' : 'Address icon'}<input name="i_address" maxlength="8" value="${esc(s.contact.addressIcon)}"></label><label>🕒 ${LG === 'ar' ? 'أيقونة المواعيد' : 'Hours icon'}<input name="i_hours" maxlength="8" value="${esc(s.contact.hoursIcon)}"></label></div></div>
 <div class="box"><h2>🔗 ${t('s_social')}</h2><p class="sub" style="margin:0 0 8px">${t('s_social_h')}</p><div class="g2"><label>WhatsApp<input name="s_wa" dir="ltr" placeholder="201000000000" value="${esc(s.social.whatsapp)}"></label><label>${LG === 'ar' ? 'أيقونة WhatsApp' : 'WhatsApp icon'}<input name="i_wa" maxlength="8" value="${esc(s.socialIcons.whatsapp)}"></label><label>X (Twitter)<input name="s_x" dir="ltr" placeholder="https://x.com/..." value="${esc(s.social.x)}"></label><label>${LG === 'ar' ? 'أيقونة X' : 'X icon'}<input name="i_x" maxlength="8" value="${esc(s.socialIcons.x)}"></label><label>Instagram<input name="s_ig" dir="ltr" placeholder="https://instagram.com/..." value="${esc(s.social.instagram)}"></label><label>${LG === 'ar' ? 'أيقونة Instagram' : 'Instagram icon'}<input name="i_ig" maxlength="8" value="${esc(s.socialIcons.instagram)}"></label><label>Facebook<input name="s_fb" dir="ltr" placeholder="https://facebook.com/..." value="${esc(s.social.facebook)}"></label><label>${LG === 'ar' ? 'أيقونة Facebook' : 'Facebook icon'}<input name="i_fb" maxlength="8" value="${esc(s.socialIcons.facebook)}"></label><label>Telegram<input name="s_tg" dir="ltr" placeholder="https://t.me/..." value="${esc(s.social.telegram)}"></label><label>${LG === 'ar' ? 'أيقونة Telegram' : 'Telegram icon'}<input name="i_tg" maxlength="8" value="${esc(s.socialIcons.telegram)}"></label></div><small>${LG === 'ar' ? 'يمكن إدخال إيموجي كرتوني أو رمز نصي.' : 'Enter a cartoon emoji or text symbol.'}</small></div>
 <div class="box"><h2>${t('s_general')}</h2><label>${t('s_sname')}<input name="gname" value="${esc(g.name)}"></label><div class="g2"><label>${t('s_free')}<input name="free" type="number" min="0" value="${g.free}"></label><label>${t('s_lowstock')}<input name="low" type="number" min="0" value="${g.low}"></label><label>${t('s_tax')}<input name="tax" type="number" min="0" step="any" value="${g.tax}"></label></div>
-<div class="chks col">${sc('maint', 's_maint', g.maint)}${sc('reg', 's_reg', g.reg)}${sc('guest', 's_guest', g.guest)}${sc('reviews', 's_reviews', g.reviews)}${sc('mail', 's_mail', g.mail)}</div></div></div>
+<div class="chks col">${sc('maint', 's_maint', g.maint)}${sc('reg', 's_reg', g.reg)}${sc('guest', 's_guest', g.guest)}${sc('reviews', 's_reviews', g.reviews)}${sc('mail', 's_mail', g.mail)}</div>
+<div class="g2"><label>${LG === 'ar' ? 'أقل مبلغ للطلب' : 'Minimum order'}<input name="minOrder" type="number" min="0" value="${+(rd('boda_store_ideas', {}).minOrder) || 0}"></label><label>${LG === 'ar' ? 'رسوم الدفع عند الاستلام' : 'Cash on delivery fee'}<input name="codFee" type="number" min="0" value="${+(rd('boda_store_ideas', {}).codFee) || 0}"></label><label>${LG === 'ar' ? 'هدية بعد مبلغ' : 'Gift from amount'}<input name="giftMin" type="number" min="0" value="${+(rd('boda_store_ideas', {}).giftMin) || 0}"></label><label>${LG === 'ar' ? 'كود منتج الهدية' : 'Gift product code'}<input name="giftId" value="${esc(rd('boda_store_ideas', {}).giftId || '')}"></label><label>${LG === 'ar' ? 'كوبون أول طلب' : 'First-order coupon'}<input name="firstCode" value="${esc(rd('boda_store_ideas', {}).firstCode || '')}"></label><label>${LG === 'ar' ? 'نقاط لكل وحدة' : 'Points per amount'}<input name="pointsRate" type="number" min="0" step="0.01" value="${+(rd('boda_store_ideas', {}).pointsRate) || 0}"></label><label>${LG === 'ar' ? 'قيمة النقطة' : 'Point value'}<input name="pointValue" type="number" min="0" step="0.01" value="${+(rd('boda_store_ideas', {}).pointValue) || 0}"></label><label>${LG === 'ar' ? 'عنوان الاستلام من المحل' : 'Store pickup address'}<input name="pickupAddr" value="${esc(rd('boda_store_ideas', {}).pickupAddr || '')}"></label><label>${LG === 'ar' ? 'ترتيب الرئيسية (featured,offers,new)' : 'Home order (featured,offers,new)'}<input name="blocks" value="${esc(rd('boda_store_ideas', {}).blocks || '')}"></label></div>${sc('pickupOn', 's_guest', rd('boda_store_ideas', {}).pickupOn).replace(t('s_guest'), LG === 'ar' ? 'الاستلام من المحل' : 'Store pickup')}</div></div>
 <div class="bar"><button class="btn">${t('s_save')}</button><button type="button" class="btn ghost" data-act="sreset">${t('s_reset')}</button><button type="button" class="btn ghost" data-act="lclear">${t('s_clearlog')}</button></div></form>
 <div class="note" style="margin-top:16px">${t('s_note')}<br>${t('s_store_note')}</div>`;
                 }
@@ -9077,6 +9088,7 @@ ${imgField('img', x.img || '', t('h_img'))}<label class="wide">${t('h_emoji')}<i
                         const qs = [...f.querySelectorAll('[data-q]')]; if (!qs.length) return;
                         f.classList.add('enh', 'fpanel'); f.dataset.title = t('fl_title');
                         f.querySelectorAll('select[data-q]').forEach(sel => {
+                            if (sel.closest('label.fl')) return;
                             const k = sel.dataset.q, cap = FLC[k] ? t(FLC[k]) : t('fl_status');
                             const l = document.createElement('label'); l.className = 'fl'; l.innerHTML = '<span>' + cap + '</span>'; sel.before(l); l.append(sel);
                         });
@@ -9419,7 +9431,7 @@ ${(rd('boda_returns', []).filter(r => r.orderId === o.id).map(r => `<p><b>${LG =
                     paoffer: d => { const p = catalog().find(x => x.id === d.id); if (p) open(gForm('offers', { ...MODS.offers.def(), title: p.name, desc: p.desc || '', products: [p.id] })); },
                     prestore: () => { const a = PA(); a.deleted = []; wr(K.pa, a); render(); toast(t('saved')); },
                     /* categories */
-                    cadd: () => open(cform()), cedit: d => open(cform(CATS().find(c => c.name === d.id))),
+                    cadd: () => open(cform()), cedit: d => { const c = CATS().find(x => x.name === d.id) || {}; open(cform({ ...c, sizeGuide: c.sizeGuide || ((rd('boda_store_ideas', {}).guides || {})[d.id] || '') })); },
                     cdel: d => { if (CATS().length <= 1) return alert(t('c_last')); if (catalog().some(p => p.cat === d.id)) return alert(t('c_hasprod')); if (!confirm(t('confirm_del'))) return; wr(K.cats, CATS().filter(c => c.name !== d.id)); log('log_del', 'm_cats', d.id); render(); toast(t('deleted')); },
                     /* customers */
                     cudet: d => {
@@ -9446,6 +9458,8 @@ ${(rd('boda_returns', []).filter(r => r.orderId === o.id).map(r => `<p><b>${LG =
                     rprint: () => window.print(),
                     /* messages */
                     mread: d => { const next = rd(K.msgs, []).map(m => m.id === d.id ? { ...m, read: !m.read } : m); wr(K.msgs, next); if (apiOn() && String(d.id).indexOf('MSG') === 0 && (next.find(m => m.id === d.id) || {}).read) api('/api/admin/messages/' + encodeURIComponent(d.id) + '/read', { method: 'PATCH' }).catch(() => { }); render(); },
+                    revok: d => { const [pid, i] = String(d.id).split('|'), all = rd('boda_reviews', {}), row = (all[pid] || [])[+i]; if (!row) return; row.approved = true; const reply = document.querySelector('[data-reply="' + CSS.escape(d.id) + '"]'); if (reply && reply.value.trim()) row.reply = reply.value.trim(); wr('boda_reviews', all); render(); toast(t('saved')); },
+                    qasend: d => { const all = rd('boda_qa', []), q = all.find(x => x.id === d.id), input = document.querySelector('[data-ans="' + CSS.escape(d.id) + '"]'); if (!q || !input || !input.value.trim()) return; q.a = input.value.trim(); wr('boda_qa', all); render(); toast(t('saved')); },
                     mdel: d => { wr(K.msgs, rd(K.msgs, []).filter(m => m.id !== d.id)); render(); },
                     backup: () => { const all = {}; Object.keys(localStorage).filter(k => k.startsWith('boda_')).forEach(k => all[k] = localStorage.getItem(k)); dl('boda-backup-' + today() + '.json', new Blob([JSON.stringify(all)], { type: 'application/json' })); },
                     restore: () => $('#file').click()
@@ -9534,6 +9548,8 @@ ${(rd('boda_returns', []).filter(r => r.orderId === o.id).map(r => `<p><b>${LG =
                     if (f.id === 'sf') {
                         const c = n => f.elements[n].checked;
                         wr(K.site, { announce: { show: c('show'), text: v('text'), linkText: v('linkText'), linkHref: v('linkHref') }, contact: { email: v('email'), phone: v('phone'), address: v('address'), hours: v('hours'), emailIcon: v('i_email'), phoneIcon: v('i_phone'), addressIcon: v('i_address'), hoursIcon: v('i_hours') }, social: { whatsapp: v('s_wa'), x: v('s_x'), instagram: v('s_ig'), facebook: v('s_fb'), telegram: v('s_tg') }, socialIcons: { whatsapp: v('i_wa'), x: v('i_x'), instagram: v('i_ig'), facebook: v('i_fb'), telegram: v('i_tg') }, general: { name: v('gname') || 'Boda Store', free: +v('free') || 0, low: +v('low') || 0, tax: +v('tax') || 0, maint: c('maint'), reg: c('reg'), guest: c('guest'), reviews: c('reviews'), mail: c('mail') } });
+                        const prevIdeas = rd('boda_store_ideas', {});
+                        wr('boda_store_ideas', { ...prevIdeas, minOrder: +v('minOrder') || 0, codFee: +v('codFee') || 0, giftMin: +v('giftMin') || 0, giftId: v('giftId'), firstCode: v('firstCode'), pointsRate: +v('pointsRate') || 0, pointValue: +v('pointValue') || 0, maxPointPct: prevIdeas.maxPointPct || 30, pickupOn: c('pickupOn'), pickupAddr: v('pickupAddr'), blocks: v('blocks') });
                         log('log_save', 'n_settings'); toast(t('s_saved')); return;
                     }
                     if (f.id === 'payf') {
@@ -9580,7 +9596,7 @@ ${(rd('boda_returns', []).filter(r => r.orderId === o.id).map(r => `<p><b>${LG =
                         const rec = {
                             name, cat: f.elements.cat.value, sub: f.elements.sub.value, price, old: old > price ? old : 0, qty: qty === '' ? null : +qty, brand: v('brand'), condition: v('condition') || 'new', colors: v('colors').split(/[,،]/).map(s => s.trim()).filter(Boolean), sizes: v('sizes').split(/[,،]/).map(s => s.trim()).filter(Boolean), components: f.elements.components.value.split('\n').map(s => s.trim()).filter(Boolean), warranty: v('warranty'), options: v('options').split(/[,،]/).map(s => s.trim()).filter(Boolean),
                             img: v('img'), gallery: f.elements.gallery.value.split('\n').map(s => s.trim()).filter(Boolean), desc: v('desc'), long: v('long'), features: f.elements.features.value.split('\n').map(s => s.trim()).filter(Boolean),
-                            badge: bk === 'new' ? 'NEW' : bk === 'auto' ? (old > price ? '🔥 ' + Math.round((old - price) / old * 100) + '% OFF' : '') : bk === 'custom' ? v('bt') : '', stock: f.elements.stock.checked, hidden: !f.elements.visible.checked
+                            badge: bk === 'new' ? 'NEW' : bk === 'auto' ? (old > price ? '🔥 ' + Math.round((old - price) / old * 100) + '% OFF' : '') : bk === 'custom' ? v('bt') : '', stock: f.elements.stock.checked, hidden: !f.elements.visible.checked, variants: f.elements.variants.value, with: v('with'), ends: v('ends'), restock: v('restock')
                         };
                         if (rec.qty === 0) rec.stock = false;
                         const id = f.dataset.id;
@@ -9590,11 +9606,11 @@ ${(rd('boda_returns', []).filter(r => r.orderId === o.id).map(r => `<p><b>${LG =
                     }
                     if (f.id === 'cf') {
                         const cs = CATS().map(c => ({ ...c })), name = v('name'), id = f.dataset.id;
-                        const rec = { name, icon: '', img: v('img'), shop: v('shop') || 'Shop ' + name, desc: v('desc'), long: v('long') || v('desc'), subs: f.elements.subs.value.split(/[\n,،]/).map(s => s.trim()).filter(Boolean) };
+                        const rec = { name, icon: '', img: v('img'), shop: v('shop') || 'Shop ' + name, desc: v('desc'), long: v('long') || v('desc'), subs: f.elements.subs.value.split(/[\n,،]/).map(s => s.trim()).filter(Boolean), sizeGuide: f.elements.sizeGuide.value.trim() };
                         if (!name) { err.textContent = t('req_err'); return; }
                         if (id) { const i = cs.findIndex(c => c.name === id); cs[i] = { ...cs[i], ...rec, name: id }; }
                         else { if (cs.some(c => c.name.toLowerCase() === name.toLowerCase())) { err.textContent = t('c_exists'); return; } if (cs.length >= 20) { err.textContent = LG === 'ar' ? 'الحد الأقصى 20 قسمًا.' : 'You can add up to 20 categories.'; return; } cs.push(rec); }
-                        wr(K.cats, cs); $('#dlg').close(); log('log_save', 'm_cats', name); render(); toast(t('saved'));
+                        wr(K.cats, cs); const ideas = rd('boda_store_ideas', {}), guides = { ...(ideas.guides || {}) }; if (rec.sizeGuide) guides[id || name] = rec.sizeGuide; else delete guides[id || name]; wr('boda_store_ideas', { ...ideas, guides }); $('#dlg').close(); log('log_save', 'm_cats', name); render(); toast(t('saved'));
                     }
                 });
                 applyLang();
@@ -10660,7 +10676,7 @@ ${(rd('boda_returns', []).filter(r => r.orderId === o.id).map(r => `<p><b>${LG =
             }
         })();
     </script>
-    <script src="support-chat.js?v=20261124u"></script>
+    <script src="support-chat.js?v=20261124y"></script>
 </body>
 
 </html>

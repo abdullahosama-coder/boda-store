@@ -22,7 +22,7 @@
             all.forEach(function (c, i) { c.classList.toggle('lz-hide', i >= shown); });
             if (!n) { if (document.querySelector('.no-results.show')) { foot.hidden = true; return; } foot.className = 'lz-foot lz-msg'; foot.textContent = TXT.none; foot.hidden = false; return; }
             if (shown < n) { foot.className = 'lz-foot lz-more'; foot.innerHTML = busy ? '<span class="lz-spin"></span> <span>' + TXT.loading + '</span>' : ''; foot.hidden = !busy; }
-            else { foot.className = 'lz-foot lz-msg'; foot.textContent = TXT.end; foot.hidden = false; }
+            else { if (!document.body.classList.contains('products') && shown <= FIRST) { foot.hidden = true; return; } foot.className = 'lz-foot lz-msg'; foot.textContent = TXT.end; foot.hidden = false; }
             watch();
         }
         function more() {
@@ -36,7 +36,7 @@
         if ('IntersectionObserver' in window) { io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) more(); }, { rootMargin: '300px' }); }
         else window.addEventListener('scroll', function () { if (near()) more(); }, { passive: true });
         // re-evaluate when the filters / sorting change the list
-        new MutationObserver(function () { shown = Math.max(FIRST, Math.min(shown, FIRST)); paint(); }).observe(grid, { childList: true, attributes: true, subtree: true, attributeFilter: ['style', 'hidden'] });
+        new MutationObserver(function () { shown = Math.max(FIRST, Math.min(shown, FIRST)); paint(); }).observe(grid, { childList: true, attributes: true, attributeFilter: ['style', 'hidden'] });
         paint();
     }
     function scan() { [].forEach.call(document.querySelectorAll('.product-grid'), setup); }
